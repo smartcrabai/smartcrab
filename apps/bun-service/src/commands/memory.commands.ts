@@ -84,9 +84,7 @@ export function createMemoryCommands(deps: MemoryCommandDeps = {}): CommandMap {
         throw new Error("memory.summarize requires an LLM dependency");
       }
       const p = (params ?? {}) as SummarizeParams;
-      const entries = p.ids
-        ? store.getByIds(p.ids)
-        : store.getRecent(p.windowSize ?? 50);
+      const entries = p.ids ? store.getByIds(p.ids) : store.getRecent(p.windowSize ?? 50);
       return summarize(entries, llm);
     },
   };

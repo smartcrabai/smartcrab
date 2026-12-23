@@ -79,8 +79,7 @@ function buildGraph(resolved: ResolvedPipeline): ExecutionGraph {
     if (!predecessorCounts.has(node.id)) predecessorCounts.set(node.id, 0);
 
     if (node.next !== undefined) {
-      const targets =
-        typeof node.next === "string" ? [node.next] : [...node.next];
+      const targets = typeof node.next === "string" ? [node.next] : [...node.next];
       for (const t of targets) {
         predecessorCounts.set(t, (predecessorCounts.get(t) ?? 0) + 1);
       }
@@ -126,8 +125,7 @@ function evaluateConditions(
           output && typeof output === "object" && "status_code" in output
             ? (output as { status_code?: unknown }).status_code
             : undefined;
-        matches =
-          typeof code === "number" && c.match.codes.includes(code);
+        matches = typeof code === "number" && c.match.codes.includes(code);
         break;
       }
       case "regex": {
@@ -184,9 +182,7 @@ export async function* executePipeline(
   options: ExecutePipelineOptions = {},
 ): AsyncIterable<NodeExecutionEvent> {
   const resolved: ResolvedPipeline =
-    "definition" in def
-      ? def
-      : { definition: def, nodeTypes: new Map() };
+    "definition" in def ? def : { definition: def, nodeTypes: new Map() };
   const graph = buildGraph(resolved);
   const executionId = options.executionId ?? cryptoRandomId();
   const maxLoops = resolved.definition.max_loop_count ?? DEFAULT_MAX_LOOP;

@@ -30,12 +30,7 @@ export interface Pipeline {
 export type ExecutionTrigger = "manual" | "cron" | "chat" | "api";
 
 /** Pipeline execution status. */
-export type ExecutionStatus =
-  | "pending"
-  | "running"
-  | "completed"
-  | "failed"
-  | "cancelled";
+export type ExecutionStatus = "pending" | "running" | "completed" | "failed" | "cancelled";
 
 /** Pipeline execution record (mirrors `pipeline_executions` table). */
 export interface Execution {

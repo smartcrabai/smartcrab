@@ -79,10 +79,7 @@ export async function loadFromDisk(dir?: string): Promise<SkillInfo[]> {
  * On-disk entries win when they share an id with an existing record (since
  * the user authored the markdown file directly). DB-only entries are kept.
  */
-export function mergeIntoRegistry(
-  registry: SkillsRegistry,
-  fromDisk: SkillInfo[],
-): void {
+export function mergeIntoRegistry(registry: SkillsRegistry, fromDisk: SkillInfo[]): void {
   const existing = new Map(registry.list().map((s) => [s.id, s] as const));
   for (const disk of fromDisk) {
     existing.set(disk.id, disk);

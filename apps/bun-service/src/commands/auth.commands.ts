@@ -302,8 +302,12 @@ async function credentialStatus(): Promise<CredentialStatusResult> {
       providers[provider] = {
         status,
         // Bridge frames are camelCase; the RPC result is snake_case.
-        ...(num(frame, "expiresInMs") !== undefined && { expires_in_ms: num(frame, "expiresInMs") }),
-        ...(num(frame, "expiredByMs") !== undefined && { expired_by_ms: num(frame, "expiredByMs") }),
+        ...(num(frame, "expiresInMs") !== undefined && {
+          expires_in_ms: num(frame, "expiresInMs"),
+        }),
+        ...(num(frame, "expiredByMs") !== undefined && {
+          expired_by_ms: num(frame, "expiredByMs"),
+        }),
       };
     }
   })();

@@ -19,11 +19,7 @@
 import { SkillsRegistry } from "../skills/registry.ts";
 import { autoGenerate } from "../skills/auto-gen.ts";
 import { loadFromDisk, mergeIntoRegistry } from "../skills/loader.ts";
-import type {
-  ExecutionTrace,
-  LlmAdapter,
-  SkillCreateInput,
-} from "../skills/types.ts";
+import type { ExecutionTrace, LlmAdapter, SkillCreateInput } from "../skills/types.ts";
 
 interface SkillsContext {
   registry: SkillsRegistry;
@@ -87,8 +83,7 @@ const commands = {
   },
 
   "skill.auto-generate": async (params?: JsonRpcParams) => {
-    if (!ctx.llm)
-      throw new Error("skill.auto-generate: no LLM adapter configured");
+    if (!ctx.llm) throw new Error("skill.auto-generate: no LLM adapter configured");
     let traces: ExecutionTrace[];
     if (Array.isArray(params?.traces)) {
       traces = params.traces as ExecutionTrace[];
@@ -98,9 +93,7 @@ const commands = {
       traces = [];
     }
     if (traces.length === 0) {
-      throw new Error(
-        "skill.auto-generate: no traces provided and no traceProvider configured",
-      );
+      throw new Error("skill.auto-generate: no traces provided and no traceProvider configured");
     }
     const skill = await autoGenerate(traces, ctx.llm);
     return ctx.registry.save(skill);

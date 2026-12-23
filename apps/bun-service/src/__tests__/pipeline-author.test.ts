@@ -83,7 +83,10 @@ describe("pipeline.author", () => {
       listChatAdapters: () => ["discord"],
       route: async (req) => {
         seenPrompt = req.prompt;
-        const tool = req.tools?.[0] as { parameters: { parse: (i: unknown) => unknown }; handler: (a: unknown) => unknown };
+        const tool = req.tools?.[0] as {
+          parameters: { parse: (i: unknown) => unknown };
+          handler: (a: unknown) => unknown;
+        };
         await tool.handler(tool.parameters.parse(VALID_PIPELINE));
         return { text: "refined", kind: "mock" };
       },
@@ -91,7 +94,8 @@ describe("pipeline.author", () => {
 
     const params: PipelineAuthorParams = {
       instruction: "rename to demo",
-      current_yaml: "name: old\nversion: \"1.0\"\ntrigger:\n  type: cron\n  schedule: \"* * * * *\"\nnodes:\n  - id: a\n    name: A\n",
+      current_yaml:
+        'name: old\nversion: "1.0"\ntrigger:\n  type: cron\n  schedule: "* * * * *"\nnodes:\n  - id: a\n    name: A\n',
     };
     await pipelineAuthor(params);
     expect(seenPrompt).toContain("Current pipeline");
@@ -128,7 +132,10 @@ describe("pipeline.author", () => {
       listChatAdapters: () => [],
       maxOuterRetries: 0,
       route: async (req) => {
-        const tool = req.tools?.[0] as { parameters: { parse: (i: unknown) => unknown }; handler: (a: unknown) => unknown };
+        const tool = req.tools?.[0] as {
+          parameters: { parse: (i: unknown) => unknown };
+          handler: (a: unknown) => unknown;
+        };
         try {
           await tool.handler(tool.parameters.parse({ version: "1.0" }));
         } catch {
@@ -230,7 +237,10 @@ describe("pipeline management tools", () => {
 
 describe("buildSystemPrompt", () => {
   it("embeds providers and chat adapters", () => {
-    const prompt = buildSystemPrompt({ providers: ["anthropic", "copilot"], chatAdapters: ["discord"] });
+    const prompt = buildSystemPrompt({
+      providers: ["anthropic", "copilot"],
+      chatAdapters: ["discord"],
+    });
     expect(prompt).toContain("anthropic, copilot");
     expect(prompt).toContain("discord");
     expect(prompt).toContain("submit_pipeline");

@@ -74,9 +74,7 @@ class SqliteBubbleStore implements BubbleStore {
   constructor(private readonly db: Database) {
     // Ensure a welcome bubble exists when the table is empty so the UI
     // always has something on first launch.
-    const count = this.db
-      .query<{ n: number }, []>("SELECT COUNT(*) AS n FROM chat_bubbles")
-      .get();
+    const count = this.db.query<{ n: number }, []>("SELECT COUNT(*) AS n FROM chat_bubbles").get();
     if (!count || count.n === 0) {
       this.insert({
         id: crypto.randomUUID(),
@@ -120,11 +118,13 @@ export const DEFAULT_CHAT_CONTEXT_LIMIT = 10;
 let store: BubbleStore = new InMemoryBubbleStore();
 let getContextLimit: () => number = () => DEFAULT_CHAT_CONTEXT_LIMIT;
 
-export function configureChatBubbleCommands(opts: {
-  db?: Database;
-  /** Returns the number of previous messages to include in the LLM prompt. Queried per-request. */
-  getContextLimit?: () => number;
-} = {}): void {
+export function configureChatBubbleCommands(
+  opts: {
+    db?: Database;
+    /** Returns the number of previous messages to include in the LLM prompt. Queried per-request. */
+    getContextLimit?: () => number;
+  } = {},
+): void {
   store = opts.db ? new SqliteBubbleStore(opts.db) : new InMemoryBubbleStore();
   getContextLimit = opts.getContextLimit ?? (() => DEFAULT_CHAT_CONTEXT_LIMIT);
 }

@@ -21,9 +21,7 @@ export class AdapterRegistry<T extends Identifiable> {
 
   register(adapter: T): void {
     if (this.entries.has(adapter.id)) {
-      console.error(
-        `[registry:${this.kind}] duplicate adapter "${adapter.id}" — overriding`,
-      );
+      console.error(`[registry:${this.kind}] duplicate adapter "${adapter.id}" — overriding`);
     }
     this.entries.set(adapter.id, adapter);
   }
@@ -75,12 +73,8 @@ let adaptersLoadedPromise: Promise<void> | null = null;
 export function ensureAdaptersLoaded(): Promise<void> {
   if (!adaptersLoadedPromise) {
     adaptersLoadedPromise = Promise.all([
-      loadLlmAdapters().catch((err) =>
-        console.error("[registry] llm load error:", err),
-      ),
-      loadChatAdapters().catch((err) =>
-        console.error("[registry] chat load error:", err),
-      ),
+      loadLlmAdapters().catch((err) => console.error("[registry] llm load error:", err)),
+      loadChatAdapters().catch((err) => console.error("[registry] chat load error:", err)),
     ]).then(() => undefined);
   }
   return adaptersLoadedPromise;

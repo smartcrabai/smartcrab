@@ -13,12 +13,7 @@
  */
 
 import { registerLlmAdapter } from "../registry.ts";
-import type {
-  LlmAdapter,
-  LlmCapabilities,
-  LlmRequest,
-  LlmResponse,
-} from "../types.ts";
+import type { LlmAdapter, LlmCapabilities, LlmRequest, LlmResponse } from "../types.ts";
 import { normaliseToPrompt, resolveOptionalSdk, withTimeout } from "../util.ts";
 import {
   mockCopilotSdk,
@@ -32,11 +27,7 @@ const ADAPTER_NAME = "GitHub Copilot";
 const DEFAULT_TIMEOUT_SECS = 120;
 const RPC_METHOD = "chat.complete";
 
-const SDK_CANDIDATES = [
-  "@github/copilot-sdk",
-  "copilot-sdk",
-  "@githubnext/copilot-sdk",
-] as const;
+const SDK_CANDIDATES = ["@github/copilot-sdk", "copilot-sdk", "@githubnext/copilot-sdk"] as const;
 
 export function resolveCopilotSdk(): Promise<CopilotSdkLike> {
   return resolveOptionalSdk<CopilotSdkLike>(
@@ -73,9 +64,7 @@ export class CopilotLlmAdapter implements LlmAdapter {
   private clientPromise: Promise<CopilotClient> | undefined;
 
   constructor(private readonly opts: CopilotAdapterOptions = {}) {
-    this.sdkPromise = opts.sdk
-      ? Promise.resolve(opts.sdk)
-      : resolveCopilotSdk();
+    this.sdkPromise = opts.sdk ? Promise.resolve(opts.sdk) : resolveCopilotSdk();
   }
 
   private async getClient(): Promise<CopilotClient> {
@@ -100,25 +89,22 @@ export class CopilotLlmAdapter implements LlmAdapter {
     const client = await this.getClient();
 
     const rpc = await withTimeout(
-      client.request<{ content: string; metadata?: Record<string, unknown> }>(
-        RPC_METHOD,
-        { prompt: req.prompt, metadata: req.metadata },
-      ),
+      client.request<{ content: string; metadata?: Record<string, unknown> }>(RPC_METHOD, {
+        prompt: req.prompt,
+        metadata: req.metadata,
+      }),
       timeoutMs,
       `${ADAPTER_ID}: timed out after ${timeoutMs / 1000}s`,
     );
 
     if (rpc.error) {
-      throw new Error(
-        `${ADAPTER_ID}: rpc error ${rpc.error.code}: ${rpc.error.message}`,
-      );
+      throw new Error(`${ADAPTER_ID}: rpc error ${rpc.error.code}: ${rpc.error.message}`);
     }
     if (!rpc.result) {
       throw new Error(`${ADAPTER_ID}: rpc returned empty result`);
     }
     return { content: rpc.result.content, metadata: rpc.result.metadata };
   }
-
 }
 
 // Self-registers on import.

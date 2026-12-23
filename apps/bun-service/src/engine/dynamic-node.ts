@@ -7,11 +7,7 @@
  * dependencies (LLM registry, chat registry, fetch, shell spawner).
  */
 
-import type {
-  NodeAction,
-  NodeDefinition,
-  NodeKind,
-} from "./yaml-schema.ts";
+import type { NodeAction, NodeDefinition, NodeKind } from "./yaml-schema.ts";
 
 export interface DynamicNode {
   id: string;
@@ -40,11 +36,7 @@ export interface ChatAdapter {
 
 export interface ShellSpawner {
   /** Run `sh -c <command>` and return stdout; throw on non-zero exit/timeout. */
-  run(args: {
-    command: string;
-    cwd?: string;
-    timeoutMs: number;
-  }): Promise<string>;
+  run(args: { command: string; cwd?: string; timeoutMs: number }): Promise<string>;
 }
 
 export interface ExecutorDeps {
@@ -60,7 +52,10 @@ export const defaultShellSpawner: ShellSpawner = {
     // `Bun` is provided at runtime in the Bun service; guard for tests.
     const bunAny = (globalThis as { Bun?: unknown }).Bun as
       | {
-          spawn: (cmd: string[], opts: { cwd?: string }) => {
+          spawn: (
+            cmd: string[],
+            opts: { cwd?: string },
+          ) => {
             stdout: ReadableStream<Uint8Array>;
             stderr: ReadableStream<Uint8Array>;
             exited: Promise<number>;
@@ -149,9 +144,7 @@ export async function executeNodeAction(
     }
     default: {
       const _exhaustive: never = action;
-      throw new Error(
-        `unsupported node action: ${JSON.stringify(_exhaustive)}`,
-      );
+      throw new Error(`unsupported node action: ${JSON.stringify(_exhaustive)}`);
     }
   }
 }

@@ -65,7 +65,7 @@ export function setDiscordClientFactory(factory: DiscordClientFactory | null): v
  * when the package is unavailable (e.g. during isolated unit tests).
  */
 export async function createDiscordClient(
-  options: DiscordClientFactoryOptions
+  options: DiscordClientFactoryOptions,
 ): Promise<DiscordClientLike> {
   if (cachedFactory) {
     return cachedFactory(options);
@@ -76,20 +76,18 @@ export async function createDiscordClient(
   const Client = mod.Client;
   const GatewayIntentBits = mod.GatewayIntentBits ?? {};
   const Partials = mod.Partials ?? {};
-  const intents = options.intents.length > 0
-    ? options.intents
-    : [
-        GatewayIntentBits.Guilds ?? 1,
-        GatewayIntentBits.GuildMessages ?? 512,
-        GatewayIntentBits.MessageContent ?? 32768,
-        GatewayIntentBits.DirectMessages ?? 4096,
-      ];
+  const intents =
+    options.intents.length > 0
+      ? options.intents
+      : [
+          GatewayIntentBits.Guilds ?? 1,
+          GatewayIntentBits.GuildMessages ?? 512,
+          GatewayIntentBits.MessageContent ?? 32768,
+          GatewayIntentBits.DirectMessages ?? 4096,
+        ];
   // Required to receive DMs from uncached channels (first-time pairings).
   // Numeric fallbacks keep stubbed test factories working without `Partials`.
   // discord.js v14: Channel=1, Message=3 (GuildMember=2 lives between them).
-  const partials = [
-    Partials.Channel ?? 1,
-    Partials.Message ?? 3,
-  ];
+  const partials = [Partials.Channel ?? 1, Partials.Message ?? 3];
   return new Client({ intents, partials }) as DiscordClientLike;
 }

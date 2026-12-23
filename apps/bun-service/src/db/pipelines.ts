@@ -202,9 +202,7 @@ export class SqlitePipelineDatabase implements PipelineDatabase {
     // deterministically so OFFSET pagination neither skips nor repeats rows.
     const sql = `${EXECUTION_SELECT}${whereSql} ORDER BY e.started_at DESC, e.rowid DESC LIMIT ?${params.length + 1} OFFSET ?${params.length + 2}`;
     params.push(opts.limit, opts.offset ?? 0);
-    const rows = this.db
-      .query<ExecutionDbRow, (string | number)[]>(sql)
-      .all(...params);
+    const rows = this.db.query<ExecutionDbRow, (string | number)[]>(sql).all(...params);
     return rows.map(mapExecutionRow);
   }
   insertExecutionLog(row: {

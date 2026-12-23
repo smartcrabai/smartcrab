@@ -62,8 +62,7 @@ export class MemoryStore {
 
   add(entry: NewMemoryEntry): MemoryEntry {
     const kind = entry.kind ?? "episodic";
-    const metadata =
-      entry.metadata == null ? null : JSON.stringify(entry.metadata);
+    const metadata = entry.metadata == null ? null : JSON.stringify(entry.metadata);
     const row = this.db
       .query<MemoryEntry, [string, string, string | null]>(
         `INSERT INTO memory (kind, content, metadata)
@@ -120,9 +119,7 @@ export class MemoryStore {
   }
 
   count(): number {
-    const row = this.db
-      .query<{ c: number }, []>(`SELECT COUNT(*) AS c FROM memory`)
-      .get();
+    const row = this.db.query<{ c: number }, []>(`SELECT COUNT(*) AS c FROM memory`).get();
     return row?.c ?? 0;
   }
 

@@ -20,11 +20,7 @@ import { SkillsRegistry } from "./skills/registry";
 import { dispatch } from "./dispatcher";
 import { pumpLines } from "./rpc-loop";
 import { chatRegistry, ensureAdaptersLoaded } from "./registry";
-import {
-  JSON_RPC_ERRORS,
-  type JsonRpcRequest,
-  type JsonRpcResponse,
-} from "./types";
+import { JSON_RPC_ERRORS, type JsonRpcRequest, type JsonRpcResponse } from "./types";
 
 /**
  * Line-delimited JSON-RPC server over stdin/stdout.
@@ -180,21 +176,23 @@ async function main(): Promise<void> {
   // Dynamic import on purpose: importing the discord module at the top of
   // server.ts before the dispatcher has finished walking adapter glob
   // imports triggers a circular-init crash through the LLM registry proxy.
-  void import("./adapters/chat/discord").then(({ setDiscordConfigLoader, setDiscordContextLimitGetter }) => {
-    setDiscordConfigLoader(() => {
-      const row = db
-        .query<{ config_json: string; enabled: number }, [string]>(
-          "SELECT config_json, enabled FROM chat_adapter_config WHERE adapter_id = ?1",
-        )
-        .get("discord");
-      if (!row) return null;
-      const cfg = JSON.parse(row.config_json) as Record<string, unknown>;
-      // Token is supplied per-call from the macOS Keychain via
-      // `chat.start({ token })`; only non-secret knobs live here.
-      return { dm_policy: cfg.dmPolicy };
-    });
-    setDiscordContextLimitGetter(getContextLimit);
-  });
+  void import("./adapters/chat/discord").then(
+    ({ setDiscordConfigLoader, setDiscordContextLimitGetter }) => {
+      setDiscordConfigLoader(() => {
+        const row = db
+          .query<{ config_json: string; enabled: number }, [string]>(
+            "SELECT config_json, enabled FROM chat_adapter_config WHERE adapter_id = ?1",
+          )
+          .get("discord");
+        if (!row) return null;
+        const cfg = JSON.parse(row.config_json) as Record<string, unknown>;
+        // Token is supplied per-call from the macOS Keychain via
+        // `chat.start({ token })`; only non-secret knobs live here.
+        return { dm_policy: cfg.dmPolicy };
+      });
+      setDiscordContextLimitGetter(getContextLimit);
+    },
+  );
 
   // Migration 005-memory-realign aligned the on-disk memory schema with
   // MemoryStore's expected shape (id INTEGER, content/metadata + FTS5 on
@@ -218,7 +216,12 @@ async function main(): Promise<void> {
       const { getSharedMemoryStore } = await import("./memory/shared-store");
       const result = await runLearnLoop({
         store: getSharedMemoryStore(),
-        llm: { async complete(prompt: string) { const r = await routePrompt({ prompt }); return r.text; } },
+        llm: {
+          async complete(prompt: string) {
+            const r = await routePrompt({ prompt });
+            return r.text;
+          },
+        },
         windowSize: 50,
         minEntries: 5,
       });
@@ -234,9 +237,7 @@ async function main(): Promise<void> {
 
   // Requests are dispatched concurrently (see pumpLines) so a slow handler
   // cannot head-of-line-block fast requests like pipeline.list.
-  await pumpLines(Bun.stdin.stream(), handleLine, (err) =>
-    log("stdin/handler error:", err),
-  );
+  await pumpLines(Bun.stdin.stream(), handleLine, (err) => log("stdin/handler error:", err));
 
   shutdown("stdin closed");
 }

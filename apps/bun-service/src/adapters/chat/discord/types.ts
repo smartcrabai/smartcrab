@@ -42,10 +42,7 @@ export const DEFAULT_DISCORD_CONFIG: DiscordConfig = {
 };
 
 function isDiscordDmPolicy(value: unknown): value is DiscordDmPolicy {
-  return (
-    typeof value === "string" &&
-    (DISCORD_DM_POLICIES as readonly string[]).includes(value)
-  );
+  return typeof value === "string" && (DISCORD_DM_POLICIES as readonly string[]).includes(value);
 }
 
 /**

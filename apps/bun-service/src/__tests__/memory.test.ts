@@ -110,9 +110,7 @@ describe("runLearnLoop", () => {
     const result = await runLearnLoop({ store, llm });
     expect(result.summarized).toBe(5);
     expect(result.summaryId).not.toBeNull();
-    const summaries = store
-      .getRecent(20)
-      .filter((e) => e.kind === "summary");
+    const summaries = store.getRecent(20).filter((e) => e.kind === "summary");
     expect(summaries).toHaveLength(1);
     expect(summaries[0]!.content).toContain("timezone");
     store.close();

@@ -1,9 +1,6 @@
 import { beforeEach, describe, expect, it } from "bun:test";
 
-import {
-  CLAUDE_ADAPTER_ID,
-  ClaudeLlmAdapter,
-} from "../adapters/llm/claude/index.ts";
+import { CLAUDE_ADAPTER_ID, ClaudeLlmAdapter } from "../adapters/llm/claude/index.ts";
 import { llmRegistry } from "../adapters/llm/registry.ts";
 import type {
   ClaudeSdkClient,
@@ -108,9 +105,7 @@ describe("ClaudeLlmAdapter — complete()", () => {
   it("propagates tool_use blocks as toolCalls on the response", async () => {
     sdk.response = {
       text: "",
-      toolUses: [
-        { id: "tu_1", name: "getCurrentSmartcrabConfig", input: {} },
-      ],
+      toolUses: [{ id: "tu_1", name: "getCurrentSmartcrabConfig", input: {} }],
     };
 
     const resp = await adapter.complete({ prompt: "config?" });
@@ -135,9 +130,7 @@ describe("ClaudeLlmAdapter — complete()", () => {
   });
 
   it("rejects requests that have neither prompt nor messages", async () => {
-    await expect(adapter.complete({})).rejects.toThrow(
-      /must include `prompt` or `messages`/,
-    );
+    await expect(adapter.complete({})).rejects.toThrow(/must include `prompt` or `messages`/);
   });
 });
 

@@ -49,19 +49,13 @@ function buildLoadersStub(): string {
   const llmFiles = listAdapterIndexes("llm");
   const chatFiles = listAdapterIndexes("chat");
 
-  const cmdImports = cmdFiles
-    .map((f, i) => `import cmd${i} from "./commands/${f}";`)
-    .join("\n");
+  const cmdImports = cmdFiles.map((f, i) => `import cmd${i} from "./commands/${f}";`).join("\n");
   const cmdMerge = cmdFiles.length
     ? `Object.assign({}, ${cmdFiles.map((_, i) => `cmd${i}`).join(", ")})`
     : "{}";
 
-  const llmImports = llmFiles
-    .map((rel) => `import "./${rel.replace(/\\/g, "/")}";`)
-    .join("\n");
-  const chatImports = chatFiles
-    .map((rel) => `import "./${rel.replace(/\\/g, "/")}";`)
-    .join("\n");
+  const llmImports = llmFiles.map((rel) => `import "./${rel.replace(/\\/g, "/")}";`).join("\n");
+  const chatImports = chatFiles.map((rel) => `import "./${rel.replace(/\\/g, "/")}";`).join("\n");
 
   return `// AUTO-GENERATED at build time by scripts/build.ts. Do not edit.
 ${cmdImports}

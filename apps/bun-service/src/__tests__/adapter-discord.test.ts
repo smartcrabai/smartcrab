@@ -14,10 +14,7 @@ import {
   parseDiscordConfig,
   resolveDiscordToken,
 } from "../adapters/chat/discord/index.js";
-import {
-  attachMessageListener,
-  defaultLlmHandler,
-} from "../adapters/chat/discord/listener.js";
+import { attachMessageListener, defaultLlmHandler } from "../adapters/chat/discord/listener.js";
 import { createSqlitePairingStore } from "../adapters/chat/pairing-store.js";
 import { Database } from "bun:sqlite";
 import { runMigrations } from "../db/index.js";
@@ -146,9 +143,7 @@ describe("DiscordConfig", () => {
   });
 
   it("rejects bogus dm_policy values", () => {
-    expect(() =>
-      parseDiscordConfig({ bot_token: "x", dm_policy: "wat" }),
-    ).toThrow(/dm_policy/);
+    expect(() => parseDiscordConfig({ bot_token: "x", dm_policy: "wat" })).toThrow(/dm_policy/);
   });
 
   it("default config omits bot_token and uses the pairing dm policy", () => {
@@ -163,9 +158,7 @@ describe("resolveDiscordToken", () => {
   });
 
   it("throws when bot_token is empty", () => {
-    expect(() => resolveDiscordToken({ bot_token: "" })).toThrow(
-      /not configured/,
-    );
+    expect(() => resolveDiscordToken({ bot_token: "" })).toThrow(/not configured/);
   });
 
   it("throws when bot_token is missing", () => {
@@ -355,9 +348,7 @@ describe("DiscordChatAdapter lifecycle", () => {
 
   it("send rejects when adapter is not running", async () => {
     const adapter = new DiscordChatAdapter();
-    await expect(adapter.send({ channel: "c", body: "b" })).rejects.toThrow(
-      /not running/
-    );
+    await expect(adapter.send({ channel: "c", body: "b" })).rejects.toThrow(/not running/);
   });
 
   it("send rejects when channel cannot be fetched", async () => {
@@ -367,9 +358,7 @@ describe("DiscordChatAdapter lifecycle", () => {
       configSource: { kind: "literal", config: { bot_token: "x" } },
     });
     await adapter.start();
-    await expect(adapter.send({ channel: "missing", body: "b" })).rejects.toThrow(
-      /not found/
-    );
+    await expect(adapter.send({ channel: "missing", body: "b" })).rejects.toThrow(/not found/);
     await adapter.stop();
   });
 });
@@ -400,10 +389,7 @@ describe("attachMessageListener", () => {
     const handler = mock(async () => "should not run");
     attachMessageListener(client, { handler });
 
-    await client.emit(
-      "messageCreate",
-      makeMessage({ author: { id: "bot", bot: true } })
-    );
+    await client.emit("messageCreate", makeMessage({ author: { id: "bot", bot: true } }));
     expect(handler).not.toHaveBeenCalled();
   });
 
@@ -679,7 +665,9 @@ describe("defaultLlmHandler", () => {
       kind: "claude" as const,
     }));
     const router = await import("../router.ts");
-    const spy = spyOn(router, "route").mockImplementation(routeMock as unknown as typeof router.route);
+    const spy = spyOn(router, "route").mockImplementation(
+      routeMock as unknown as typeof router.route,
+    );
     try {
       // When: the factory-returned handler is called
       const handler = defaultLlmHandler(client, () => 0);
@@ -739,7 +727,7 @@ describe("defaultLlmHandler", () => {
       },
     ];
     const channel = makeMockChannelWithHistory(historyMsgs);
-    const client = makeMockClient({ "ch1": channel });
+    const client = makeMockClient({ ch1: channel });
 
     const router = await import("../router.ts");
     const routeMock = mock(async () => ({ text: "reply", kind: "claude" as const }));
@@ -791,7 +779,7 @@ describe("defaultLlmHandler", () => {
       },
     ];
     const channel = makeMockChannelWithHistory(historyMsgs);
-    const client = makeMockClient({ "ch1": channel });
+    const client = makeMockClient({ ch1: channel });
 
     const router = await import("../router.ts");
     const routeMock = mock(async () => ({ text: "reply", kind: "claude" as const }));
@@ -829,7 +817,7 @@ describe("defaultLlmHandler", () => {
       },
     ];
     const channel = makeMockChannelWithHistory(historyMsgs);
-    const client = makeMockClient({ "ch1": channel });
+    const client = makeMockClient({ ch1: channel });
 
     const router = await import("../router.ts");
     const routeMock = mock(async () => ({ text: "reply", kind: "claude" as const }));
@@ -858,7 +846,7 @@ describe("defaultLlmHandler", () => {
   it("falls back gracefully to single-turn when messages.fetch is unavailable", async () => {
     // Given: a channel WITHOUT messages.fetch (e.g. voice channel or DM fallback)
     const channel = makeMockChannel(); // no .messages field
-    const client = makeMockClient({ "ch1": channel });
+    const client = makeMockClient({ ch1: channel });
 
     const router = await import("../router.ts");
     const routeMock = mock(async () => ({ text: "reply", kind: "claude" as const }));
@@ -900,9 +888,9 @@ describe("chat.commands", () => {
   });
 
   it("chat.status throws for unknown adapter", async () => {
-    await expect(
-      chatCommands["chat.status"]({ adapter: "nope" })
-    ).rejects.toThrow(/not registered/);
+    await expect(chatCommands["chat.status"]({ adapter: "nope" })).rejects.toThrow(
+      /not registered/,
+    );
   });
 
   it("chat.start and chat.stop drive the registered adapter", async () => {
@@ -914,7 +902,7 @@ describe("chat.commands", () => {
     chatRegistry.register(
       new DiscordChatAdapter({
         configSource: { kind: "literal", config: { bot_token: "secret" } },
-      })
+      }),
     );
 
     const started = await chatCommands["chat.start"]({});
@@ -932,7 +920,7 @@ describe("chat.commands", () => {
     chatRegistry.register(
       new DiscordChatAdapter({
         configSource: { kind: "literal", config: { bot_token: "" } },
-      })
+      }),
     );
 
     const started = await chatCommands["chat.start"]({ token: "keychain-tok" });
@@ -942,21 +930,21 @@ describe("chat.commands", () => {
   });
 
   it("chat.send requires channel and body", async () => {
-    await expect(
-      chatCommands["chat.send"]({ channel: "c" } as any)
-    ).rejects.toThrow(/channel.*body/);
+    await expect(chatCommands["chat.send"]({ channel: "c" } as any)).rejects.toThrow(
+      /channel.*body/,
+    );
   });
 
   it("chat.send forwards to the adapter", async () => {
     const channel = makeMockChannel();
-    const client = makeMockClient({ "ch": channel });
+    const client = makeMockClient({ ch: channel });
     setDiscordClientFactory(() => client);
 
     chatRegistry.clear();
     chatRegistry.register(
       new DiscordChatAdapter({
         configSource: { kind: "literal", config: { bot_token: "secret" } },
-      })
+      }),
     );
 
     await chatCommands["chat.start"]({});

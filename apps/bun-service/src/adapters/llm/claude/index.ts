@@ -14,15 +14,8 @@ import type {
   LlmToolCall,
   LlmToolDefinition,
 } from "../types.ts";
-import {
-  DefaultClaudeSdkClient,
-  type ClaudeSdkClient,
-  type ClaudeSdkRequest,
-} from "./sdk.ts";
-import {
-  defaultClaudeTools,
-  type ClaudeTool,
-} from "./tools.ts";
+import { DefaultClaudeSdkClient, type ClaudeSdkClient, type ClaudeSdkRequest } from "./sdk.ts";
+import { defaultClaudeTools, type ClaudeTool } from "./tools.ts";
 
 export const CLAUDE_ADAPTER_ID = "claude" as const;
 const DEFAULT_MODEL = "claude-sonnet-4-5";

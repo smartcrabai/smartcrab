@@ -12,10 +12,7 @@
 
 import type { Database } from "bun:sqlite";
 
-import {
-  writeSeherConfig,
-  type InAppSeherConfig,
-} from "../seher/write-settings.ts";
+import { writeSeherConfig, type InAppSeherConfig } from "../seher/write-settings.ts";
 
 interface SettingsContext {
   db: Database;
@@ -38,9 +35,9 @@ function requireContext(): SettingsContext {
 }
 
 function loadSeherConfig(db: Database): InAppSeherConfig | null {
-  const row = db.query<{ config_json: string }, []>(
-    "SELECT config_json FROM seher_config WHERE id = 1",
-  ).get();
+  const row = db
+    .query<{ config_json: string }, []>("SELECT config_json FROM seher_config WHERE id = 1")
+    .get();
   if (!row) return null;
   try {
     return JSON.parse(row.config_json) as InAppSeherConfig;

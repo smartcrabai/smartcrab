@@ -7,11 +7,7 @@ import type { LlmRequest } from "./types.ts";
  * module layout; until then they live next to the adapters that use them.
  */
 
-export function withTimeout<T>(
-  p: Promise<T>,
-  ms: number,
-  msg: string,
-): Promise<T> {
+export function withTimeout<T>(p: Promise<T>, ms: number, msg: string): Promise<T> {
   return new Promise<T>((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error(msg)), ms);
     p.then(
@@ -58,9 +54,7 @@ export function normaliseToPrompt(request: LlmRequest): string {
   if (request.messages && request.messages.length > 0) {
     return request.messages
       .map((m) =>
-        m.role === "user" || m.role === "assistant"
-          ? m.content
-          : `[${m.role}] ${m.content}`,
+        m.role === "user" || m.role === "assistant" ? m.content : `[${m.role}] ${m.content}`,
       )
       .join("\n");
   }

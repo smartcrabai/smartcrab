@@ -9,11 +9,7 @@
  * pick the cheapest available provider via the seher-bridge router.
  */
 
-import type {
-  ExecutionTrace,
-  LlmAdapter,
-  SkillCreateInput,
-} from "./types.ts";
+import type { ExecutionTrace, LlmAdapter, SkillCreateInput } from "./types.ts";
 
 const SYSTEM_PROMPT = `You are SmartCrab's skill author. Given a JSON array of \
 execution traces (action, input, output, optional note), distill a single \
@@ -86,24 +82,18 @@ export function parseAutoGenResponse(content: string): SkillCreateInput {
 function safeParseJson(s: string): Record<string, unknown> | null {
   try {
     const v = JSON.parse(s);
-    return typeof v === "object" && v !== null
-      ? (v as Record<string, unknown>)
-      : null;
+    return typeof v === "object" && v !== null ? (v as Record<string, unknown>) : null;
   } catch {
     return null;
   }
 }
 
-function toSkillInput(
-  meta: Record<string, unknown> | null,
-  body: string,
-): SkillCreateInput {
+function toSkillInput(meta: Record<string, unknown> | null, body: string): SkillCreateInput {
   const name =
     typeof meta?.name === "string" && meta.name.trim().length > 0
       ? meta.name.trim()
       : "auto-generated-skill";
-  const description =
-    typeof meta?.description === "string" ? meta.description : null;
+  const description = typeof meta?.description === "string" ? meta.description : null;
   return {
     name,
     description,

@@ -190,10 +190,7 @@ const settings: JsonSchema = {
 
 const empty: JsonSchema = { type: "object", additionalProperties: false };
 
-const obj = (
-  required: string[],
-  properties: Record<string, JsonSchema>,
-): JsonSchema => ({
+const obj = (required: string[], properties: Record<string, JsonSchema>): JsonSchema => ({
   type: "object",
   required,
   properties,

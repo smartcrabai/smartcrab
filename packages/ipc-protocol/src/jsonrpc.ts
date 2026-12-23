@@ -56,8 +56,7 @@ export interface JsonRpcErrorResponse<TData = unknown> {
 }
 
 export type JsonRpcResponse<TResult = unknown, TErrorData = unknown> =
-  | JsonRpcSuccessResponse<TResult>
-  | JsonRpcErrorResponse<TErrorData>;
+  JsonRpcSuccessResponse<TResult> | JsonRpcErrorResponse<TErrorData>;
 
 /** Type guard: is the value a successful response? */
 export function isJsonRpcSuccess<TResult, TErr>(

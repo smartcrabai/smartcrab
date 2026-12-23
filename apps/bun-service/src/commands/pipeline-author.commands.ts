@@ -20,10 +20,7 @@ import YAML from "yaml";
 import { z } from "zod";
 
 import type { RouteRequest } from "../router.ts";
-import {
-  pipelineDefinitionSchema,
-  type PipelineDefinition,
-} from "../engine/yaml-schema.ts";
+import { pipelineDefinitionSchema, type PipelineDefinition } from "../engine/yaml-schema.ts";
 
 export interface PipelineAuthorParams {
   instruction: string;
@@ -78,9 +75,7 @@ function requireContext(): PipelineAuthorContext {
 export function makeDbProviderLister(db: Database): () => string[] {
   return () => {
     const row = db
-      .query<{ config_json: string }, []>(
-        "SELECT config_json FROM seher_config WHERE id = 1",
-      )
+      .query<{ config_json: string }, []>("SELECT config_json FROM seher_config WHERE id = 1")
       .get();
     if (!row) return [];
     try {
@@ -148,12 +143,10 @@ Example 2 — Cron-triggered HTTP poll
   ]
 }`;
 
-export function buildSystemPrompt(opts: {
-  providers: string[];
-  chatAdapters: string[];
-}): string {
+export function buildSystemPrompt(opts: { providers: string[]; chatAdapters: string[] }): string {
   const providers = opts.providers.length > 0 ? opts.providers.join(", ") : "(none configured)";
-  const adapters = opts.chatAdapters.length > 0 ? opts.chatAdapters.join(", ") : "(none registered)";
+  const adapters =
+    opts.chatAdapters.length > 0 ? opts.chatAdapters.join(", ") : "(none registered)";
   return `You author SmartCrab pipelines. SmartCrab pipelines are DAGs of nodes that run actions when triggered by Discord or cron.
 
 When asked to create or refine a pipeline, you MUST call the \`submit_pipeline\` tool with a structured pipeline definition. Do not output YAML directly. Do not skip the tool call.
@@ -235,10 +228,7 @@ export const PIPELINE_DELETE_TOOL_NAME = "delete_pipeline";
 
 /** Schema for `get_pipeline`. */
 export const pipelineGetSchema = z.object({
-  id: z
-    .string()
-    .min(1)
-    .describe("Id of the pipeline to read (from list_pipelines)."),
+  id: z.string().min(1).describe("Id of the pipeline to read (from list_pipelines)."),
 });
 
 /**
@@ -248,18 +238,12 @@ export const pipelineGetSchema = z.object({
  * diff — mirroring how `pipeline.author` refinement works.
  */
 export const pipelineEditSchema = pipelineDefinitionSchema.extend({
-  id: z
-    .string()
-    .min(1)
-    .describe("Id of the existing pipeline to overwrite (from list_pipelines)."),
+  id: z.string().min(1).describe("Id of the existing pipeline to overwrite (from list_pipelines)."),
 });
 
 /** Schema for `delete_pipeline`. */
 export const pipelineDeleteSchema = z.object({
-  id: z
-    .string()
-    .min(1)
-    .describe("Id of the pipeline to delete (from list_pipelines)."),
+  id: z.string().min(1).describe("Id of the pipeline to delete (from list_pipelines)."),
 });
 
 /**
@@ -334,9 +318,7 @@ export function makePipelineDeleteTool(opts: {
 // Handler
 // ---------------------------------------------------------------------------
 
-export async function pipelineAuthor(
-  params: PipelineAuthorParams,
-): Promise<PipelineAuthorResult> {
+export async function pipelineAuthor(params: PipelineAuthorParams): Promise<PipelineAuthorResult> {
   if (!params || typeof params.instruction !== "string" || !params.instruction.trim()) {
     throw new Error("pipeline.author: 'instruction' must be a non-empty string");
   }

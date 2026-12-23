@@ -48,8 +48,12 @@ describe("chat.pairing.* commands", () => {
       removed: boolean;
     };
     expect(result.removed).toBe(true);
-    expect((chatPairingCommands["chat.pairing.list"]({}) as { requests: unknown[] }).requests).toHaveLength(0);
-    expect((chatPairingCommands["chat.pairing.allowlist"]({}) as { entries: unknown[] }).entries).toHaveLength(0);
+    expect(
+      (chatPairingCommands["chat.pairing.list"]({}) as { requests: unknown[] }).requests,
+    ).toHaveLength(0);
+    expect(
+      (chatPairingCommands["chat.pairing.allowlist"]({}) as { entries: unknown[] }).entries,
+    ).toHaveLength(0);
   });
 
   it("allowlist.remove drops a previously approved sender", () => {

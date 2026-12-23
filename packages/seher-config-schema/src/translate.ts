@@ -11,9 +11,7 @@
  * reduce to golden comparisons.
  */
 
-import type {
-  SmartCrabConfig,
-} from "./smartcrab-config.ts";
+import type { SmartCrabConfig } from "./smartcrab-config.ts";
 import type {
   SdkKind,
   SeherApi,
@@ -82,11 +80,16 @@ function buildModelId(kind: string, model?: string): string | undefined {
   if (model === undefined) return undefined;
   if (model.includes("/")) return model;
   switch (kind) {
-    case "anthropic":    return `anthropic/${model}`;
-    case "copilot":      return `github-copilot/${model}`;
-    case "openai":       return `openai/${model}`;
-    case "openai-codex": return `openai-codex/${model}`;
-    default:             return model;
+    case "anthropic":
+      return `anthropic/${model}`;
+    case "copilot":
+      return `github-copilot/${model}`;
+    case "openai":
+      return `openai/${model}`;
+    case "openai-codex":
+      return `openai-codex/${model}`;
+    default:
+      return model;
   }
 }
 

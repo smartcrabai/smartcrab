@@ -10,10 +10,7 @@ import { describe, expect, test } from "bun:test";
 import { parsePipeline } from "../engine/yaml-parser.ts";
 import { LoopGuard } from "../engine/loop-guard.ts";
 import { executePipeline } from "../engine/executor.ts";
-import type {
-  ExecutorDeps,
-  LlmAdapter,
-} from "../engine/dynamic-node.ts";
+import type { ExecutorDeps, LlmAdapter } from "../engine/dynamic-node.ts";
 import type { NodeExecutionEvent } from "../engine/executor.ts";
 
 const DISCORD_PIPELINE = `
@@ -149,11 +146,7 @@ describe("executePipeline", () => {
     const startedNodes = events
       .filter((e) => e.type === "node_started")
       .map((e) => (e as { nodeId: string }).nodeId);
-    expect(startedNodes).toEqual([
-      "receive_message",
-      "process_with_claude",
-      "send_reply",
-    ]);
+    expect(startedNodes).toEqual(["receive_message", "process_with_claude", "send_reply"]);
 
     const final = events.at(-1)!;
     expect(final.type).toBe("execution_completed");

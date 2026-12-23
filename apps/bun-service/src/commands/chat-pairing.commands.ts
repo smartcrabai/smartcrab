@@ -95,10 +95,8 @@ const handlers = {
     const adapter = resolveAdapter(params.adapter);
     let removed: boolean;
     if (params.code) removed = store.removeRequestByCode(adapter, params.code);
-    else if (params.sender_id)
-      removed = store.removeRequestBySender(adapter, params.sender_id);
-    else
-      throw new Error("chat.pairing.reject: either 'code' or 'sender_id' is required");
+    else if (params.sender_id) removed = store.removeRequestBySender(adapter, params.sender_id);
+    else throw new Error("chat.pairing.reject: either 'code' or 'sender_id' is required");
     return { removed };
   },
 

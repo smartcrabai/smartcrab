@@ -72,9 +72,7 @@ const cases: readonly Case[] = [
   {
     name: "openai model gets openai/ prefix when no slash present",
     input: {
-      providers: [
-        { id: "gpt", kind: "openai", model: "gpt-4o" },
-      ],
+      providers: [{ id: "gpt", kind: "openai", model: "gpt-4o" }],
       priority: [{ providerId: "gpt", weight: 50 }],
       defaults: { fallbackProviderId: "gpt", rateLimitBackoffSec: 30 },
     },
@@ -92,9 +90,7 @@ const cases: readonly Case[] = [
   {
     name: "openai model with slash is passed through unchanged",
     input: {
-      providers: [
-        { id: "gpt", kind: "openai", model: "openai/gpt-5" },
-      ],
+      providers: [{ id: "gpt", kind: "openai", model: "openai/gpt-5" }],
       priority: [{ providerId: "gpt", weight: 50 }],
       defaults: { fallbackProviderId: "gpt", rateLimitBackoffSec: 30 },
     },
@@ -116,7 +112,10 @@ const cases: readonly Case[] = [
         {
           id: "openai-prod",
           kind: "openai",
-          envOverrides: { OPENAI_API_KEY: "sk-abc123", OPENAI_BASE_URL: "https://api.openai.com/v1" },
+          envOverrides: {
+            OPENAI_API_KEY: "sk-abc123",
+            OPENAI_BASE_URL: "https://api.openai.com/v1",
+          },
         },
       ],
       priority: [{ providerId: "openai-prod", weight: 50 }],
@@ -470,9 +469,7 @@ describe("translate(SmartCrabConfig) -> SeherConfig (providers map)", () => {
   test("condition field on PriorityRule is non-functional (not propagated)", () => {
     const out = translate({
       providers: [{ id: "x", kind: "anthropic" }],
-      priority: [
-        { providerId: "x", weight: 1, condition: "user-flag:beta" },
-      ],
+      priority: [{ providerId: "x", weight: 1, condition: "user-flag:beta" }],
       defaults: { fallbackProviderId: "x", rateLimitBackoffSec: 30 },
     });
     const entry = out.providers["x"];

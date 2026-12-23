@@ -5,10 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { openDb } from "../db/index.ts";
-import {
-  configureSettingsCommands,
-  default as handlers,
-} from "../commands/settings.commands.ts";
+import { configureSettingsCommands, default as handlers } from "../commands/settings.commands.ts";
 import { writeSeherConfig, type InAppSeherConfig } from "../seher/write-settings.ts";
 
 function makeConfig(
