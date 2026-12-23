@@ -46,13 +46,13 @@ jobs:
         run: actionlint
 
   # The AOT compiler only targets the machine it runs on, so build and start the
-  # service binary on the same runners as build-macos.yml.
+  # service binary on both architectures that build-macos.yml releases.
   service-binary:
     strategy:
       fail-fast: false
       matrix:
         include:
-          - runner: macos-14
+          - runner: macos-26
             arch: arm64
           - runner: macos-15-intel
             arch: x86_64
