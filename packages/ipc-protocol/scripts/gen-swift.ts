@@ -121,9 +121,7 @@ function renderStruct(def: StructDef): string {
 function renderEnum(def: EnumDef): string {
   const lines: string[] = [];
   if (def.doc) lines.push(`/// ${def.doc}`);
-  lines.push(
-    `public enum ${def.name}: String, Codable, Sendable, CaseIterable {`,
-  );
+  lines.push(`public enum ${def.name}: String, Codable, Sendable, CaseIterable {`);
   for (const c of def.cases) {
     lines.push(`    case ${c.swift} = "${c.raw}"`);
   }
@@ -754,9 +752,7 @@ function buildSource(methodNames: readonly string[]): string {
     parts.push("");
   }
 
-  const cases = methodNames
-    .map((name) => `    case ${swiftCaseName(name)} = "${name}"`)
-    .join("\n");
+  const cases = methodNames.map((name) => `    case ${swiftCaseName(name)} = "${name}"`).join("\n");
   parts.push(RPC_METHODS_PREAMBLE.replace("__CASES__", cases).trim());
   parts.push("");
   return `${parts.join("\n")}\n`;
@@ -766,9 +762,7 @@ function swiftCaseName(method: string): string {
   // "pipeline.list" → "pipelineList"; "cron.run-now" → "cronRunNow"
   return method
     .split(/[.\-]/)
-    .map((part, idx) =>
-      idx === 0 ? part : part.charAt(0).toUpperCase() + part.slice(1),
-    )
+    .map((part, idx) => (idx === 0 ? part : part.charAt(0).toUpperCase() + part.slice(1)))
     .join("");
 }
 

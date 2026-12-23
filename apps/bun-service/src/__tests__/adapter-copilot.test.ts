@@ -1,18 +1,8 @@
 import { describe, expect, test, beforeEach } from "bun:test";
 
-import {
-  CopilotLlmAdapter,
-  resolveCopilotSdk,
-} from "../adapters/llm/copilot/index.ts";
-import {
-  mockCopilotSdk,
-  type CopilotSdkLike,
-} from "../adapters/llm/copilot/mock.ts";
-import {
-  clearLlmAdapters,
-  getLlmAdapter,
-  registerLlmAdapter,
-} from "../adapters/llm/registry.ts";
+import { CopilotLlmAdapter, resolveCopilotSdk } from "../adapters/llm/copilot/index.ts";
+import { mockCopilotSdk, type CopilotSdkLike } from "../adapters/llm/copilot/mock.ts";
+import { clearLlmAdapters, getLlmAdapter, registerLlmAdapter } from "../adapters/llm/registry.ts";
 
 describe("CopilotLlmAdapter", () => {
   beforeEach(() => {
@@ -35,10 +25,12 @@ describe("CopilotLlmAdapter", () => {
     const sdk: CopilotSdkLike = {
       Client: class {
         constructor(_opts?: unknown) {}
-        async request(method: string, params?: Record<string, unknown>) {
+        async request<T>(method: string, params?: Record<string, unknown>) {
           lastMethod = method;
           lastParams = params;
-          return { result: { content: "hi", metadata: { source: "rpc" } } };
+          return {
+            result: { content: "hi", metadata: { source: "rpc" } } as T,
+          };
         }
       },
     };
@@ -65,9 +57,9 @@ describe("CopilotLlmAdapter", () => {
       },
     };
     const adapter = new CopilotLlmAdapter({ sdk });
-    await expect(
-      adapter.executePrompt({ prompt: "x" }),
-    ).rejects.toThrow(/copilot: rpc error -32000: boom/);
+    await expect(adapter.executePrompt({ prompt: "x" })).rejects.toThrow(
+      /copilot: rpc error -32000: boom/,
+    );
   });
 
   test("throws when result is empty", async () => {
@@ -79,16 +71,14 @@ describe("CopilotLlmAdapter", () => {
       },
     };
     const adapter = new CopilotLlmAdapter({ sdk });
-    await expect(adapter.executePrompt({ prompt: "x" })).rejects.toThrow(
-      /empty result/,
-    );
+    await expect(adapter.executePrompt({ prompt: "x" })).rejects.toThrow(/empty result/);
   });
 
   test("times out per request.timeoutSecs", async () => {
     const sdk: CopilotSdkLike = {
       Client: class {
-        request() {
-          return new Promise<{ result: { content: string } }>(() => {
+        request<T>() {
+          return new Promise<{ result: T }>(() => {
             /* never resolves */
           });
         }
@@ -96,9 +86,9 @@ describe("CopilotLlmAdapter", () => {
     };
     const adapter = new CopilotLlmAdapter({ sdk });
     const start = Date.now();
-    await expect(
-      adapter.executePrompt({ prompt: "x", timeoutSecs: 0.05 }),
-    ).rejects.toThrow(/timed out/);
+    await expect(adapter.executePrompt({ prompt: "x", timeoutSecs: 0.05 })).rejects.toThrow(
+      /timed out/,
+    );
     expect(Date.now() - start).toBeLessThan(1000);
   });
 

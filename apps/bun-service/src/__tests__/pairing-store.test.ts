@@ -28,9 +28,7 @@ describe("SqlitePairingStore", () => {
   it("issues a new code on first upsert and reuses it on repeat", () => {
     const first = store.upsertRequest({ adapterId: ADAPTER, senderId: "u1" });
     expect(first.created).toBe(true);
-    expect(first.code).toMatch(
-      new RegExp(`^[${PAIRING_CODE_ALPHABET}]{${PAIRING_CODE_LENGTH}}$`),
-    );
+    expect(first.code).toMatch(new RegExp(`^[${PAIRING_CODE_ALPHABET}]{${PAIRING_CODE_LENGTH}}$`));
 
     const second = store.upsertRequest({ adapterId: ADAPTER, senderId: "u1" });
     expect(second.created).toBe(false);

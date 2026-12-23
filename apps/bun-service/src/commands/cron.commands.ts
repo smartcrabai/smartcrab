@@ -6,16 +6,8 @@
  * store. The store is wired up via `setCronStore()` so Unit 7 stays
  * self-contained while integrating cleanly later.
  */
-import {
-  CronScheduler,
-  type CronCallback,
-  nextTick,
-} from "../cron/scheduler";
-import {
-  type CronJob,
-  type CronStore,
-  InMemoryCronStore,
-} from "../cron/runner";
+import { CronScheduler, type CronCallback, nextTick } from "../cron/scheduler";
+import { type CronJob, type CronStore, InMemoryCronStore } from "../cron/runner";
 
 let store: CronStore = new InMemoryCronStore();
 let scheduler: CronScheduler = new CronScheduler();
@@ -36,9 +28,7 @@ export function setCronScheduler(next: CronScheduler): void {
 }
 
 /** Override the callback that fires when a job ticks. */
-export function setCronJobCallback(
-  fn: (job: CronJob) => CronCallback,
-): void {
+export function setCronJobCallback(fn: (job: CronJob) => CronCallback): void {
   defaultCallback = fn;
 }
 
@@ -78,9 +68,7 @@ export async function listCronJobs(): Promise<CronJob[]> {
   return store.list();
 }
 
-export async function createCronJob(
-  params: CreateCronJobParams,
-): Promise<CronJob> {
+export async function createCronJob(params: CreateCronJobParams): Promise<CronJob> {
   validate(params.schedule);
   const now = new Date();
   const job: CronJob = {
@@ -98,9 +86,7 @@ export async function createCronJob(
   return job;
 }
 
-export async function updateCronJob(
-  params: UpdateCronJobParams,
-): Promise<CronJob> {
+export async function updateCronJob(params: UpdateCronJobParams): Promise<CronJob> {
   if (params.schedule !== undefined) validate(params.schedule);
   const existing = store.get(params.id);
   if (!existing) {
@@ -136,11 +122,7 @@ export async function runCronJobNow(params: IdParams): Promise<void> {
   }
   // Ensure the scheduler knows about the job before running.
   if (scheduler.nextRunAt(params.id) === null) {
-    scheduler.schedule(
-      existing.id,
-      existing.schedule,
-      defaultCallback(existing),
-    );
+    scheduler.schedule(existing.id, existing.schedule, defaultCallback(existing));
   }
   await scheduler.runNow(params.id);
   store.markRun(existing.id, new Date().toISOString());

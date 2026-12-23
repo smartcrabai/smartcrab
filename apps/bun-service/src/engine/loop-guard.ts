@@ -19,9 +19,7 @@ export class LoopGuard {
     const next = (this.counts.get(nodeId) ?? 0) + 1;
     this.counts.set(nodeId, next);
     if (next > this.maxCount) {
-      throw new Error(
-        `Loop limit ${this.maxCount} exceeded for node '${nodeId}'`,
-      );
+      throw new Error(`Loop limit ${this.maxCount} exceeded for node '${nodeId}'`);
     }
     return next;
   }

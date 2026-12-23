@@ -7,15 +7,8 @@
  */
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 
-import {
-  CronScheduler,
-  nextTick,
-} from "../cron/scheduler";
-import {
-  InMemoryCronStore,
-  bootstrapCronRunner,
-  type CronJob,
-} from "../cron/runner";
+import { CronScheduler, nextTick } from "../cron/scheduler";
+import { InMemoryCronStore, bootstrapCronRunner, type CronJob } from "../cron/runner";
 import cronHandlers, {
   InvalidInputError,
   NotFoundError,
@@ -209,9 +202,7 @@ describe("cron.commands handlers", () => {
   });
 
   test("update on missing id throws NotFound", async () => {
-    await expect(updateCronJob({ id: "nope" })).rejects.toBeInstanceOf(
-      NotFoundError,
-    );
+    await expect(updateCronJob({ id: "nope" })).rejects.toBeInstanceOf(NotFoundError);
   });
 
   test("delete removes the job", async () => {
@@ -224,9 +215,7 @@ describe("cron.commands handlers", () => {
   });
 
   test("delete on missing id throws NotFound", async () => {
-    await expect(deleteCronJob({ id: "nope" })).rejects.toBeInstanceOf(
-      NotFoundError,
-    );
+    await expect(deleteCronJob({ id: "nope" })).rejects.toBeInstanceOf(NotFoundError);
   });
 
   test("run-now invokes the callback within 200ms", async () => {

@@ -74,11 +74,7 @@ export interface PipelineDatabase {
     trigger_type: string;
     trigger_data: string | null;
   }): void | Promise<void>;
-  finalizeExecution(
-    id: string,
-    status: string,
-    errorMessage?: string,
-  ): void | Promise<void>;
+  finalizeExecution(id: string, status: string, errorMessage?: string): void | Promise<void>;
 
   getExecution(id: string): ExecutionRow | null | Promise<ExecutionRow | null>;
   listExecutions(opts: {
@@ -95,9 +91,7 @@ export interface PipelineDatabase {
     /** ISO-8601 event time (from the executor event, not the write time). */
     timestamp: string;
   }): void | Promise<void>;
-  listExecutionLogs(
-    executionId: string,
-  ): ExecutionLogRow[] | Promise<ExecutionLogRow[]>;
+  listExecutionLogs(executionId: string): ExecutionLogRow[] | Promise<ExecutionLogRow[]>;
 }
 
 // ---------------------------------------------------------------------------
@@ -120,10 +114,7 @@ type Handler<P, R> = (params: P, ctx: CommandContext) => Promise<R> | R;
 const pipelineList: Handler<void, PipelineRow[]> = async (_params, ctx) =>
   await ctx.db.listPipelines();
 
-const pipelineGet: Handler<{ id: string }, PipelineRow> = async (
-  params,
-  ctx,
-) => {
+const pipelineGet: Handler<{ id: string }, PipelineRow> = async (params, ctx) => {
   const row = await ctx.db.getPipeline(params.id);
   if (!row) throw new Error(`Pipeline with id '${params.id}' not found`);
   return row;
@@ -145,10 +136,7 @@ const pipelineSave: Handler<
   return await ctx.db.savePipeline(params);
 };
 
-const pipelineDelete: Handler<{ id: string }, { ok: true }> = async (
-  params,
-  ctx,
-) => {
+const pipelineDelete: Handler<{ id: string }, { ok: true }> = async (params, ctx) => {
   // Unschedule this pipeline's cron jobs from the in-process scheduler first;
   // deleting only their DB rows would leave zombie timers firing (and failing
   // with "Pipeline not found") until the service restarts.
@@ -259,12 +247,7 @@ const pipelineExecute: Handler<
     let finalStatus: "completed" | "failed" | "cancelled" = "completed";
     let errorMessage: string | undefined;
     try {
-      for await (const event of executePipeline(
-        resolved,
-        input,
-        ctx.deps,
-        { executionId },
-      )) {
+      for await (const event of executePipeline(resolved, input, ctx.deps, { executionId })) {
         ctx.emit?.(event);
         try {
           await ctx.db.insertExecutionLog({
@@ -274,10 +257,7 @@ const pipelineExecute: Handler<
           });
         } catch (logErr) {
           // A failed log write must not abort the execution itself.
-          console.error(
-            `[pipeline] failed to persist execution log for ${executionId}:`,
-            logErr,
-          );
+          console.error(`[pipeline] failed to persist execution log for ${executionId}:`, logErr);
         }
         if (event.type === "execution_completed") {
           finalStatus = event.status;
@@ -306,10 +286,8 @@ const executionHistory: Handler<
     offset: params.offset ?? 0,
   });
 
-const executionLogs: Handler<
-  { execution_id: string },
-  ExecutionLogRow[]
-> = async (params, ctx) => await ctx.db.listExecutionLogs(params.execution_id);
+const executionLogs: Handler<{ execution_id: string }, ExecutionLogRow[]> = async (params, ctx) =>
+  await ctx.db.listExecutionLogs(params.execution_id);
 
 export interface ExecutionDetailResult extends ExecutionRow {
   /** Per-node executions are not recorded yet; kept for wire compatibility
@@ -318,10 +296,10 @@ export interface ExecutionDetailResult extends ExecutionRow {
   logs: ExecutionLogRow[];
 }
 
-const executionDetail: Handler<
-  { execution_id: string },
-  ExecutionDetailResult
-> = async (params, ctx) => {
+const executionDetail: Handler<{ execution_id: string }, ExecutionDetailResult> = async (
+  params,
+  ctx,
+) => {
   const row = await ctx.db.getExecution(params.execution_id);
   if (!row) {
     throw new Error(`Execution with id '${params.execution_id}' not found`);
@@ -368,8 +346,7 @@ const handlers = {
     max_loop_count?: number;
     is_active?: boolean;
   }) => pipelineSave(params, requireContext()),
-  "pipeline.delete": (params: { id: string }) =>
-    pipelineDelete(params, requireContext()),
+  "pipeline.delete": (params: { id: string }) => pipelineDelete(params, requireContext()),
   "pipeline.execute": (params: {
     id: string;
     trigger_type?: string;
@@ -381,8 +358,7 @@ const handlers = {
     limit?: number;
     offset?: number;
   }) => executionHistory(params, requireContext()),
-  "execution.logs": (params: { execution_id: string }) =>
-    executionLogs(params, requireContext()),
+  "execution.logs": (params: { execution_id: string }) => executionLogs(params, requireContext()),
   "execution.detail": (params: { execution_id: string }) =>
     executionDetail(params, requireContext()),
 } as const;

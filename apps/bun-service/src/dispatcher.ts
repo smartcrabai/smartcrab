@@ -34,12 +34,7 @@ export async function listMethods(): Promise<string[]> {
   return [...new Set([...Object.keys(registry), ...Object.keys(overrides)])].sort();
 }
 
-function makeError(
-  id: JsonRpcId,
-  code: number,
-  message: string,
-  data?: unknown,
-): JsonRpcError {
+function makeError(id: JsonRpcId, code: number, message: string, data?: unknown): JsonRpcError {
   return {
     jsonrpc: "2.0",
     id,
@@ -56,9 +51,7 @@ function makeSuccess(id: JsonRpcId, result: unknown): JsonRpcSuccess {
  *
  * Returns `null` for valid notifications (requests without an `id`).
  */
-export async function dispatch(
-  request: JsonRpcRequest,
-): Promise<JsonRpcResponse | null> {
+export async function dispatch(request: JsonRpcRequest): Promise<JsonRpcResponse | null> {
   const id: JsonRpcId = request.id ?? null;
   const isNotification = request.id === undefined;
 
@@ -71,11 +64,7 @@ export async function dispatch(
   const handler = overrides[request.method] ?? registry[request.method];
   if (!handler) {
     if (isNotification) return null;
-    return makeError(
-      id,
-      JSON_RPC_ERRORS.METHOD_NOT_FOUND,
-      `Method not found: ${request.method}`,
-    );
+    return makeError(id, JSON_RPC_ERRORS.METHOD_NOT_FOUND, `Method not found: ${request.method}`);
   }
 
   try {

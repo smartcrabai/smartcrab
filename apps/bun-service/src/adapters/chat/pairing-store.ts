@@ -236,10 +236,10 @@ class SqlitePairingStore implements PairingStore {
         "INSERT INTO chat_dm_allowlist (adapter_id, sender_id, meta_json, approved_at) VALUES (?1, ?2, ?3, ?4) ON CONFLICT(adapter_id, sender_id) DO UPDATE SET meta_json = excluded.meta_json, approved_at = excluded.approved_at",
         [adapterId, request.senderId, JSON.stringify(request.meta), approvedAt],
       );
-      this.db.run(
-        "DELETE FROM chat_pairing_requests WHERE adapter_id = ?1 AND sender_id = ?2",
-        [adapterId, request.senderId],
-      );
+      this.db.run("DELETE FROM chat_pairing_requests WHERE adapter_id = ?1 AND sender_id = ?2", [
+        adapterId,
+        request.senderId,
+      ]);
       return {
         adapterId,
         senderId: request.senderId,

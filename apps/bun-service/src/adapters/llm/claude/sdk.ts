@@ -49,10 +49,7 @@ interface SdkEvent {
 }
 
 interface SdkModule {
-  query?: (opts: {
-    prompt: string;
-    options?: Record<string, unknown>;
-  }) => AsyncIterable<SdkEvent>;
+  query?: (opts: { prompt: string; options?: Record<string, unknown> }) => AsyncIterable<SdkEvent>;
 }
 
 /**
@@ -95,9 +92,7 @@ export class DefaultClaudeSdkClient implements ClaudeSdkClient {
     }
 
     if (typeof sdk.query !== "function") {
-      throw new Error(
-        "@anthropic-ai/claude-agent-sdk did not expose a `query` function.",
-      );
+      throw new Error("@anthropic-ai/claude-agent-sdk did not expose a `query` function.");
     }
 
     const pathToClaudeCodeExecutable = resolveClaudeExecutable();
@@ -137,4 +132,3 @@ function renderPrompt(request: ClaudeSdkRequest): string {
     .map((m) => `${m.role === "assistant" ? "Assistant" : "User"}: ${m.content}`)
     .join("\n\n");
 }
-

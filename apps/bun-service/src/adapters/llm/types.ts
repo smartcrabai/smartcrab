@@ -6,6 +6,8 @@
 export interface LlmCapabilities {
   readonly streaming: boolean;
   readonly tools: boolean;
+  /** Vendor-specific tool surface the adapter uses (e.g. `"copilot"`). */
+  readonly native?: string;
   readonly maxContextTokens: number;
 }
 
@@ -29,6 +31,8 @@ export interface LlmRequest {
   readonly messages?: readonly LlmMessage[];
   readonly tools?: readonly LlmToolDefinition[];
   readonly options?: Readonly<Record<string, unknown>>;
+  /** Opaque data forwarded to vendor SDKs that accept it. */
+  readonly metadata?: Readonly<Record<string, unknown>>;
   /** Hard deadline in seconds; adapters should abort the call when exceeded. */
   readonly timeoutSecs?: number;
 }

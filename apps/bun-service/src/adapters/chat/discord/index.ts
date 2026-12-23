@@ -5,10 +5,7 @@ import {
   type ChatStartOptions,
   chatRegistry,
 } from "../registry.js";
-import {
-  createDiscordClient,
-  type DiscordClientLike,
-} from "./client.js";
+import { createDiscordClient, type DiscordClientLike } from "./client.js";
 import {
   attachMessageListener,
   type AttachListenerOptions,
@@ -27,8 +24,7 @@ import {
  * `chat_adapter_config` SQLite row; tests pass a literal value.
  */
 export type DiscordConfigSource =
-  | { kind: "literal"; config: DiscordConfig }
-  | { kind: "loader"; load: () => Promise<unknown> };
+  { kind: "literal"; config: DiscordConfig } | { kind: "loader"; load: () => Promise<unknown> };
 
 export interface DiscordChatAdapterOptions {
   /** Where the adapter pulls its configuration from. */
@@ -82,9 +78,7 @@ export class DiscordChatAdapter implements ChatAdapter {
     // Per-call token wins (the macOS host sources it from Keychain on each
     // chat.start). Falls back to the persisted config for headless runs.
     const override = options.token?.trim();
-    const effective: DiscordConfig = override
-      ? { ...config, bot_token: override }
-      : config;
+    const effective: DiscordConfig = override ? { ...config, bot_token: override } : config;
     const token = resolveDiscordToken(effective);
     const dmPolicy = resolveDmPolicy(effective);
 
@@ -120,7 +114,11 @@ export class DiscordChatAdapter implements ChatAdapter {
     this.running = false;
 
     if (this.detachListener) {
-      try { this.detachListener(); } catch { /* ignore */ }
+      try {
+        this.detachListener();
+      } catch {
+        /* ignore */
+      }
       this.detachListener = null;
     }
     const client = this.client;
@@ -165,9 +163,7 @@ let defaultLoader: (() => Promise<unknown> | unknown) | null = null;
 /** Wire the module-level default config loader. server.ts uses this to pull
  *  the saved Discord config out of SQLite (settings.adapter-load row) so the
  *  GUI's Settings tab actually drives the adapter. */
-export function setDiscordConfigLoader(
-  loader: (() => Promise<unknown> | unknown) | null,
-): void {
+export function setDiscordConfigLoader(loader: (() => Promise<unknown> | unknown) | null): void {
   defaultLoader = loader;
 }
 

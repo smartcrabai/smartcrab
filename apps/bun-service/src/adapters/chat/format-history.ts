@@ -12,14 +12,10 @@ export interface HistoryMessage {
  * NOTE: Temporary — replace when seher-bridge RunRequest gains a native
  * `messages` array field for structured multi-turn input.
  */
-export function buildPromptWithHistory(
-  history: HistoryMessage[],
-  current: string,
-): string {
+export function buildPromptWithHistory(history: HistoryMessage[], current: string): string {
   if (history.length === 0) return current;
   const lines = history.map((m) => {
-    const label =
-      m.role === "assistant" ? "Assistant" : m.role === "system" ? "System" : "User";
+    const label = m.role === "assistant" ? "Assistant" : m.role === "system" ? "System" : "User";
     return `${label}: ${m.content}`;
   });
   lines.push(`User: ${current}`);

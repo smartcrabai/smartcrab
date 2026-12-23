@@ -8,7 +8,7 @@
  * In production builds (`bun run build`), `scripts/build.ts` registers a
  * Bun bundler plugin that replaces this entire file with one whose `load*`
  * functions return statically-imported modules. That makes the resulting
- * `bun build --compile` binary fully self-contained — no filesystem access
+ * AOT-compiled binary fully self-contained — no filesystem access
  * at startup — while still letting subsequent units add files without
  * editing any central registry.
  */

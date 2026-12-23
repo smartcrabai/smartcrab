@@ -117,7 +117,11 @@ describe("auth.start", () => {
   it("browser flow: returns the authorize url for openai-codex", async () => {
     const bridge = fakeAuthBridge();
     __setBridgeAuthSpawn(bridge.spawn);
-    bridge.emit({ type: "oauth_url", url: "https://auth.openai.com/oauth/authorize?x=1", port: 1455 });
+    bridge.emit({
+      type: "oauth_url",
+      url: "https://auth.openai.com/oauth/authorize?x=1",
+      port: 1455,
+    });
 
     const result = await authHandlers["auth.start"]({ kind: "openai-codex" });
 
@@ -162,7 +166,13 @@ describe("auth.status", () => {
   it("reports pending, then done after the bridge emits auth_done", async () => {
     const bridge = fakeAuthBridge();
     __setBridgeAuthSpawn(bridge.spawn);
-    bridge.emit({ type: "device_code", userCode: "X", verificationUri: "u", expiresIn: 60, interval: 1 });
+    bridge.emit({
+      type: "device_code",
+      userCode: "X",
+      verificationUri: "u",
+      expiresIn: 60,
+      interval: 1,
+    });
 
     const { session_id: sessionId } = await authHandlers["auth.start"]({ kind: "copilot" });
     expect(authHandlers["auth.status"]({ session_id: sessionId }).state).toBe("pending");
@@ -175,7 +185,13 @@ describe("auth.status", () => {
   it("reports error with the bridge's message after auth_error", async () => {
     const bridge = fakeAuthBridge();
     __setBridgeAuthSpawn(bridge.spawn);
-    bridge.emit({ type: "device_code", userCode: "X", verificationUri: "u", expiresIn: 60, interval: 1 });
+    bridge.emit({
+      type: "device_code",
+      userCode: "X",
+      verificationUri: "u",
+      expiresIn: 60,
+      interval: 1,
+    });
 
     const { session_id: sessionId } = await authHandlers["auth.start"]({ kind: "copilot" });
     bridge.emit({ type: "auth_error", message: "access denied by the user" });
@@ -188,7 +204,13 @@ describe("auth.status", () => {
   it("reports error when the bridge exits without a terminal frame", async () => {
     const bridge = fakeAuthBridge();
     __setBridgeAuthSpawn(bridge.spawn);
-    bridge.emit({ type: "device_code", userCode: "X", verificationUri: "u", expiresIn: 60, interval: 1 });
+    bridge.emit({
+      type: "device_code",
+      userCode: "X",
+      verificationUri: "u",
+      expiresIn: 60,
+      interval: 1,
+    });
 
     const { session_id: sessionId } = await authHandlers["auth.start"]({ kind: "copilot" });
     bridge.close();
@@ -201,7 +223,13 @@ describe("auth.status", () => {
   it("deletes the session after delivering a terminal state", async () => {
     const bridge = fakeAuthBridge();
     __setBridgeAuthSpawn(bridge.spawn);
-    bridge.emit({ type: "device_code", userCode: "X", verificationUri: "u", expiresIn: 60, interval: 1 });
+    bridge.emit({
+      type: "device_code",
+      userCode: "X",
+      verificationUri: "u",
+      expiresIn: 60,
+      interval: 1,
+    });
 
     const { session_id: sessionId } = await authHandlers["auth.start"]({ kind: "copilot" });
     bridge.emit({ type: "auth_done", provider: "github-copilot" });
@@ -221,7 +249,13 @@ describe("auth.cancel", () => {
   it("kills the bridge process and forgets the session", async () => {
     const bridge = fakeAuthBridge();
     __setBridgeAuthSpawn(bridge.spawn);
-    bridge.emit({ type: "device_code", userCode: "X", verificationUri: "u", expiresIn: 60, interval: 1 });
+    bridge.emit({
+      type: "device_code",
+      userCode: "X",
+      verificationUri: "u",
+      expiresIn: 60,
+      interval: 1,
+    });
 
     const { session_id: sessionId } = await authHandlers["auth.start"]({ kind: "copilot" });
     const result = authHandlers["auth.cancel"]({ session_id: sessionId });
@@ -242,8 +276,18 @@ describe("auth.credential-status", () => {
   it("collects one auth_status frame per provider", async () => {
     const bridge = fakeAuthBridge();
     __setBridgeAuthSpawn(bridge.spawn);
-    bridge.emit({ type: "auth_status", provider: "github-copilot", status: "oauth_valid", expiresInMs: 3_500_000 });
-    bridge.emit({ type: "auth_status", provider: "openai-codex", status: "oauth_expired", expiredByMs: 1_000 });
+    bridge.emit({
+      type: "auth_status",
+      provider: "github-copilot",
+      status: "oauth_valid",
+      expiresInMs: 3_500_000,
+    });
+    bridge.emit({
+      type: "auth_status",
+      provider: "openai-codex",
+      status: "oauth_expired",
+      expiredByMs: 1_000,
+    });
     bridge.emit({ type: "auth_status", provider: "anthropic", status: "api_key" });
     bridge.emit({ type: "auth_status", provider: "openai", status: "none" });
     bridge.close();

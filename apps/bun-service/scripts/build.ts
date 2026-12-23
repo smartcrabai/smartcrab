@@ -2,7 +2,8 @@
  * Production build for the bun-service.
  *
  * Replaces `src/_loaders.ts` at bundle time with a static-imports version,
- * then compiles a single self-contained binary. Subsequent units only need
+ * then compiles a single self-contained binary ahead of time to machine code
+ * (the API form of `bun compile`). Subsequent units only need
  * to drop new files into `src/commands/`, `src/adapters/llm/<name>/`, or
  * `src/adapters/chat/<name>/` — no central registry edits required.
  */
@@ -48,19 +49,13 @@ function buildLoadersStub(): string {
   const llmFiles = listAdapterIndexes("llm");
   const chatFiles = listAdapterIndexes("chat");
 
-  const cmdImports = cmdFiles
-    .map((f, i) => `import cmd${i} from "./commands/${f}";`)
-    .join("\n");
+  const cmdImports = cmdFiles.map((f, i) => `import cmd${i} from "./commands/${f}";`).join("\n");
   const cmdMerge = cmdFiles.length
     ? `Object.assign({}, ${cmdFiles.map((_, i) => `cmd${i}`).join(", ")})`
     : "{}";
 
-  const llmImports = llmFiles
-    .map((rel) => `import "./${rel.replace(/\\/g, "/")}";`)
-    .join("\n");
-  const chatImports = chatFiles
-    .map((rel) => `import "./${rel.replace(/\\/g, "/")}";`)
-    .join("\n");
+  const llmImports = llmFiles.map((rel) => `import "./${rel.replace(/\\/g, "/")}";`).join("\n");
+  const chatImports = chatFiles.map((rel) => `import "./${rel.replace(/\\/g, "/")}";`).join("\n");
 
   return `// AUTO-GENERATED at build time by scripts/build.ts. Do not edit.
 ${cmdImports}
@@ -81,8 +76,9 @@ export async function loadChatAdapters() {
 `;
 }
 
-const target =
-  process.env.BUN_BUILD_TARGET ?? "bun-darwin-arm64";
+// AOT compilation only targets the machine that runs the build, so each macOS
+// architecture has to be built on its own runner.
+const target = `${process.platform}-${process.arch}`;
 const outfile = process.env.BUN_BUILD_OUTFILE ?? join(ROOT, "dist", "smartcrab-service");
 
 console.log(`[build] target=${target} outfile=${outfile}`);
@@ -93,8 +89,7 @@ console.log(`[build] chat adapters: ${listAdapterIndexes("chat").join(", ") || "
 const result = await Bun.build({
   entrypoints: [join(SRC, "server.ts")],
   target: "bun",
-  // @ts-expect-error compile is supported in Bun 1.1+ but may be missing from typings
-  compile: { target, outfile },
+  compile: { aot: true, outfile },
   plugins: [
     {
       name: "smartcrab-static-loaders",

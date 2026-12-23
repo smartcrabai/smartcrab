@@ -31,9 +31,7 @@ export class InMemoryCronStore implements CronStore {
   private readonly jobs = new Map<string, CronJob>();
 
   list(): CronJob[] {
-    return [...this.jobs.values()].sort((a, b) =>
-      a.created_at.localeCompare(b.created_at),
-    );
+    return [...this.jobs.values()].sort((a, b) => a.created_at.localeCompare(b.created_at));
   }
 
   get(id: string): CronJob | null {

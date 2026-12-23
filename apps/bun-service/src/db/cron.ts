@@ -29,7 +29,8 @@ interface Row {
 }
 
 function rowToJob(r: Row): CronJob {
-  const fromEpoch = (n: number | null): string | null => (n ? new Date(n * 1000).toISOString() : null);
+  const fromEpoch = (n: number | null): string | null =>
+    n ? new Date(n * 1000).toISOString() : null;
   const fromEpochRequired = (n: number | null): string =>
     n ? new Date(n * 1000).toISOString() : new Date().toISOString();
   return {
@@ -104,13 +105,9 @@ export class SqliteCronStore implements CronStore {
   }
 
   delete(id: string): boolean {
-    const before = this.db
-      .query<{ n: number }, []>("SELECT changes() AS n")
-      .get()?.n ?? 0;
+    const before = this.db.query<{ n: number }, []>("SELECT changes() AS n").get()?.n ?? 0;
     this.db.query("DELETE FROM cron_jobs WHERE id = ?1").run(id);
-    const after = this.db
-      .query<{ n: number }, []>("SELECT changes() AS n")
-      .get()?.n ?? 0;
+    const after = this.db.query<{ n: number }, []>("SELECT changes() AS n").get()?.n ?? 0;
     return after > before;
   }
 

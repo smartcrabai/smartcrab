@@ -99,44 +99,48 @@ describe("translateToSeherConfig", () => {
   });
 
   test("openai with empty model produces empty models object", () => {
-    const result = translateToSeherConfig(
-      makeConfig([{ id: "my-openai", kind: "openai" }]),
-    );
+    const result = translateToSeherConfig(makeConfig([{ id: "my-openai", kind: "openai" }]));
     expect(result.providers["my-openai"]!.models).toEqual({});
   });
 
   test("OPENAI_API_KEY env override maps to api.key", () => {
     const result = translateToSeherConfig(
-      makeConfig([{
-        id: "my-openai",
-        kind: "openai",
-        envOverrides: { OPENAI_API_KEY: "sk-test-key" },
-      }]),
+      makeConfig([
+        {
+          id: "my-openai",
+          kind: "openai",
+          envOverrides: { OPENAI_API_KEY: "sk-test-key" },
+        },
+      ]),
     );
     expect(result.providers["my-openai"]!.api).toEqual({ key: "sk-test-key" });
   });
 
   test("OPENAI_BASE_URL env override maps to api.endpoint", () => {
     const result = translateToSeherConfig(
-      makeConfig([{
-        id: "my-openai",
-        kind: "openai",
-        envOverrides: { OPENAI_BASE_URL: "https://custom.api.com/v1" },
-      }]),
+      makeConfig([
+        {
+          id: "my-openai",
+          kind: "openai",
+          envOverrides: { OPENAI_BASE_URL: "https://custom.api.com/v1" },
+        },
+      ]),
     );
     expect(result.providers["my-openai"]!.api).toEqual({ endpoint: "https://custom.api.com/v1" });
   });
 
   test("OPENAI_API_KEY + OPENAI_BASE_URL both map to api", () => {
     const result = translateToSeherConfig(
-      makeConfig([{
-        id: "my-openai",
-        kind: "openai",
-        envOverrides: {
-          OPENAI_API_KEY: "sk-both",
-          OPENAI_BASE_URL: "https://both.example.com/v1",
+      makeConfig([
+        {
+          id: "my-openai",
+          kind: "openai",
+          envOverrides: {
+            OPENAI_API_KEY: "sk-both",
+            OPENAI_BASE_URL: "https://both.example.com/v1",
+          },
         },
-      }]),
+      ]),
     );
     expect(result.providers["my-openai"]!.api).toEqual({
       key: "sk-both",
@@ -146,73 +150,82 @@ describe("translateToSeherConfig", () => {
 
   test("anthropic ANTHROPIC_API_KEY env override maps to api.key", () => {
     const result = translateToSeherConfig(
-      makeConfig([{
-        id: "my-claude",
-        kind: "anthropic",
-        envOverrides: { ANTHROPIC_API_KEY: "sk-ant" },
-      }]),
+      makeConfig([
+        {
+          id: "my-claude",
+          kind: "anthropic",
+          envOverrides: { ANTHROPIC_API_KEY: "sk-ant" },
+        },
+      ]),
     );
     expect(result.providers["my-claude"]!.api).toEqual({ key: "sk-ant" });
   });
 
   test("copilot GITHUB_COPILOT_API_KEY env override maps to api.key", () => {
     const result = translateToSeherConfig(
-      makeConfig([{
-        id: "my-copilot",
-        kind: "copilot",
-        envOverrides: { GITHUB_COPILOT_API_KEY: "ghp-copilot" },
-      }]),
+      makeConfig([
+        {
+          id: "my-copilot",
+          kind: "copilot",
+          envOverrides: { GITHUB_COPILOT_API_KEY: "ghp-copilot" },
+        },
+      ]),
     );
     expect(result.providers["my-copilot"]!.api).toEqual({ key: "ghp-copilot" });
   });
 
   test("copilot falls back to GITHUB_TOKEN for api.key", () => {
     const result = translateToSeherConfig(
-      makeConfig([{
-        id: "my-copilot",
-        kind: "copilot",
-        envOverrides: { GITHUB_TOKEN: "ghp-token" },
-      }]),
+      makeConfig([
+        {
+          id: "my-copilot",
+          kind: "copilot",
+          envOverrides: { GITHUB_TOKEN: "ghp-token" },
+        },
+      ]),
     );
     expect(result.providers["my-copilot"]!.api).toEqual({ key: "ghp-token" });
   });
 
   test("priority weight maps to per-provider priority", () => {
-    const result = translateToSeherConfig(makeConfig(
-      [{ id: "a", kind: "anthropic" }],
-      { priorities: [{ providerId: "a", weight: 100 }] },
-    ));
+    const result = translateToSeherConfig(
+      makeConfig([{ id: "a", kind: "anthropic" }], {
+        priorities: [{ providerId: "a", weight: 100 }],
+      }),
+    );
     expect(result.providers["a"]!.priority).toBe(100);
   });
 
   test("multiple rules for same provider: max weight wins", () => {
-    const result = translateToSeherConfig(makeConfig(
-      [{ id: "a", kind: "anthropic" }],
-      {
+    const result = translateToSeherConfig(
+      makeConfig([{ id: "a", kind: "anthropic" }], {
         priorities: [
           { providerId: "a", weight: 10 },
           { providerId: "a", weight: 100 },
           { providerId: "a", weight: 50 },
         ],
-      },
-    ));
+      }),
+    );
     expect(result.providers["a"]!.priority).toBe(100);
   });
 
   test("rule for unknown provider is silently dropped", () => {
-    const result = translateToSeherConfig(makeConfig(
-      [{ id: "real", kind: "anthropic" }],
-      { priorities: [{ providerId: "ghost", weight: 999 }] },
-    ));
+    const result = translateToSeherConfig(
+      makeConfig([{ id: "real", kind: "anthropic" }], {
+        priorities: [{ providerId: "ghost", weight: 999 }],
+      }),
+    );
     expect(result.providers["real"]!.priority).toBeUndefined();
   });
 
   test("multiple providers each get correct entries", () => {
-    const result = translateToSeherConfig(makeConfig([
-      { id: "c1", kind: "anthropic", model: "claude-3" },
-      { id: "c2", kind: "openai", model: "gpt-4o" },
-      { id: "c3", kind: "copilot" },
-    ]));
+    const result = translateToSeherConfig(
+      makeConfig([
+        { id: "c1", kind: "anthropic", model: "claude-3" },
+        { id: "c2", kind: "openai", model: "gpt-4o" },
+        { id: "c3", kind: "copilot" },
+      ]),
+    );
     expect(result.providers["c1"]!.sdk).toBe("pi");
     expect(result.providers["c2"]!.sdk).toBe("pi");
     expect(result.providers["c3"]!.sdk).toBe("pi");
@@ -263,7 +276,10 @@ describe("writeSeherConfig", () => {
   function readParsed() {
     const raw = readFileSync(configPath, "utf8");
     // Strip banner comment lines
-    const yamlContent = raw.split("\n").filter((l) => !l.startsWith("#")).join("\n");
+    const yamlContent = raw
+      .split("\n")
+      .filter((l) => !l.startsWith("#"))
+      .join("\n");
     return YAML.parse(yamlContent);
   }
 
@@ -296,22 +312,26 @@ describe("writeSeherConfig", () => {
   });
 
   test("api.key is written into YAML for openai with OPENAI_API_KEY", () => {
-    const cfg = makeConfig([{
-      id: "gpt",
-      kind: "openai",
-      envOverrides: { OPENAI_API_KEY: "sk-yaml-test" },
-    }]);
+    const cfg = makeConfig([
+      {
+        id: "gpt",
+        kind: "openai",
+        envOverrides: { OPENAI_API_KEY: "sk-yaml-test" },
+      },
+    ]);
     writeSeherConfig(cfg);
     const parsed = readParsed();
     expect(parsed.providers.gpt.api.key).toBe("sk-yaml-test");
   });
 
   test("api.endpoint is written into YAML for openai with OPENAI_BASE_URL", () => {
-    const cfg = makeConfig([{
-      id: "gpt",
-      kind: "openai",
-      envOverrides: { OPENAI_BASE_URL: "https://custom.api.com/v1" },
-    }]);
+    const cfg = makeConfig([
+      {
+        id: "gpt",
+        kind: "openai",
+        envOverrides: { OPENAI_BASE_URL: "https://custom.api.com/v1" },
+      },
+    ]);
     writeSeherConfig(cfg);
     const parsed = readParsed();
     expect(parsed.providers.gpt.api.endpoint).toBe("https://custom.api.com/v1");
@@ -336,7 +356,12 @@ describe("writeSeherConfig", () => {
   test("writes multiple providers to YAML", () => {
     const cfg = makeConfig([
       { id: "claude-prod", kind: "anthropic", model: "claude-sonnet" },
-      { id: "openai-prod", kind: "openai", model: "gpt-4o", envOverrides: { OPENAI_API_KEY: "sk-test" } },
+      {
+        id: "openai-prod",
+        kind: "openai",
+        model: "gpt-4o",
+        envOverrides: { OPENAI_API_KEY: "sk-test" },
+      },
     ]);
     writeSeherConfig(cfg);
     const parsed = readParsed();

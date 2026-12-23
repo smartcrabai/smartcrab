@@ -13,26 +13,10 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import {
-  SkillsRegistry,
-  buildSkillPrompt,
-  type SkillsDb,
-} from "../skills/registry.ts";
-import {
-  autoGenerate,
-  buildAutoGenPrompt,
-  parseAutoGenResponse,
-} from "../skills/auto-gen.ts";
-import {
-  loadFromDisk,
-  mergeIntoRegistry,
-  fileBodyResolver,
-} from "../skills/loader.ts";
-import type {
-  ExecutionTrace,
-  LlmAdapter,
-  SkillInfo,
-} from "../skills/types.ts";
+import { SkillsRegistry, buildSkillPrompt, type SkillsDb } from "../skills/registry.ts";
+import { autoGenerate, buildAutoGenPrompt, parseAutoGenResponse } from "../skills/auto-gen.ts";
+import { loadFromDisk, mergeIntoRegistry, fileBodyResolver } from "../skills/loader.ts";
+import type { ExecutionTrace, LlmAdapter, SkillInfo } from "../skills/types.ts";
 import skillsCommands, {
   configureSkillsCommands,
   resetSkillsCommands,
@@ -204,8 +188,8 @@ describe("buildSkillPrompt", () => {
 
   test("object input is JSON-stringified", () => {
     const p = buildSkillPrompt("# Skill", { topic: "rust", level: 42 });
-    expect(p).toContain("\"topic\"");
-    expect(p).toContain("\"rust\"");
+    expect(p).toContain('"topic"');
+    expect(p).toContain('"rust"');
     expect(p).toContain("42");
   });
 });
@@ -236,7 +220,7 @@ describe("auto-gen", () => {
   });
 
   test("parseAutoGenResponse handles fenced ```json block", () => {
-    const resp = "```json\n{\"name\":\"FencedSkill\",\"description\":\"d\"}\n```\n# Body\nhello";
+    const resp = '```json\n{"name":"FencedSkill","description":"d"}\n```\n# Body\nhello';
     const parsed = parseAutoGenResponse(resp);
     expect(parsed.name).toBe("FencedSkill");
     expect(parsed.body).toContain("Body");
@@ -329,7 +313,10 @@ describe("loader", () => {
       },
     ];
     mergeIntoRegistry(r, fromDisk);
-    const ids = r.list().map((s) => s.id).sort();
+    const ids = r
+      .list()
+      .map((s) => s.id)
+      .sort();
     expect(ids).toEqual(["db-1", "disk-1"]);
   });
 
@@ -373,10 +360,12 @@ describe("skills.commands", () => {
   let registry: SkillsRegistry;
 
   beforeEach(() => {
-    registry = new SkillsRegistry({ newId: (() => {
-      let n = 0;
-      return () => `cmd-${++n}`;
-    })() });
+    registry = new SkillsRegistry({
+      newId: (() => {
+        let n = 0;
+        return () => `cmd-${++n}`;
+      })(),
+    });
     llm = makeMockLlm(`{"name":"Auto","description":"a"}\n# Auto\nbody`);
     configureSkillsCommands({
       registry,

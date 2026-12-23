@@ -33,21 +33,14 @@ export interface CronSchedulerOptions {
 export class CronScheduler {
   private readonly jobs = new Map<string, ScheduledJob>();
   private readonly now: () => Date;
-  private readonly setTimeoutFn: (
-    cb: () => void,
-    ms: number,
-  ) => ReturnType<typeof setTimeout>;
-  private readonly clearTimeoutFn: (
-    handle: ReturnType<typeof setTimeout>,
-  ) => void;
+  private readonly setTimeoutFn: (cb: () => void, ms: number) => ReturnType<typeof setTimeout>;
+  private readonly clearTimeoutFn: (handle: ReturnType<typeof setTimeout>) => void;
 
   constructor(options: CronSchedulerOptions = {}) {
     this.now = options.now ?? (() => new Date());
     this.setTimeoutFn =
-      options.setTimeoutFn ??
-      ((cb, ms) => setTimeout(cb, ms) as ReturnType<typeof setTimeout>);
-    this.clearTimeoutFn =
-      options.clearTimeoutFn ?? ((h) => clearTimeout(h));
+      options.setTimeoutFn ?? ((cb, ms) => setTimeout(cb, ms) as ReturnType<typeof setTimeout>);
+    this.clearTimeoutFn = options.clearTimeoutFn ?? ((h) => clearTimeout(h));
   }
 
   /** Validate a cron expression. Throws on invalid input. */
@@ -243,13 +236,7 @@ function parseExpression(expression: string): ParsedCron {
   let dow: string;
   if (fields.length === 5) {
     seconds = "0";
-    [minutes, hours, dom, month, dow] = fields as [
-      string,
-      string,
-      string,
-      string,
-      string,
-    ];
+    [minutes, hours, dom, month, dow] = fields as [string, string, string, string, string];
   } else if (fields.length === 6) {
     [seconds, minutes, hours, dom, month, dow] = fields as [
       string,
@@ -260,9 +247,7 @@ function parseExpression(expression: string): ParsedCron {
       string,
     ];
   } else {
-    throw new Error(
-      `invalid cron expression: expected 5 or 6 fields, got ${fields.length}`,
-    );
+    throw new Error(`invalid cron expression: expected 5 or 6 fields, got ${fields.length}`);
   }
 
   return {
@@ -338,9 +323,7 @@ function parsePart(part: string, min: number, max: number): number[] {
   }
 
   if (lo < min || hi > max || lo > hi) {
-    throw new Error(
-      `invalid cron expression: ${base} out of range ${min}-${max}`,
-    );
+    throw new Error(`invalid cron expression: ${base} out of range ${min}-${max}`);
   }
   const out: number[] = [];
   for (let i = lo; i <= hi; i += step) out.push(i);

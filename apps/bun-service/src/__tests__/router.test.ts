@@ -428,9 +428,7 @@ describe("route() — fallback path (no tools)", () => {
 
     await route({ prompt: "test prompt" });
 
-    expect(adapter.requests[0]?.messages).toEqual([
-      { role: "user", content: "test prompt" },
-    ]);
+    expect(adapter.requests[0]?.messages).toEqual([{ role: "user", content: "test prompt" }]);
   });
 });
 

@@ -21,15 +21,11 @@ export interface LearnLoopResult {
  * fetch recent episodic entries -> summarize via LLM -> persist as a
  * `summary` kind entry that future searches can surface.
  */
-export async function runLearnLoop(
-  opts: LearnLoopOptions,
-): Promise<LearnLoopResult> {
+export async function runLearnLoop(opts: LearnLoopOptions): Promise<LearnLoopResult> {
   const window = opts.windowSize ?? 50;
   const minEntries = opts.minEntries ?? 3;
 
-  const recent: MemoryEntry[] = opts.store
-    .getRecent(window)
-    .filter((e) => e.kind !== "summary");
+  const recent: MemoryEntry[] = opts.store.getRecent(window).filter((e) => e.kind !== "summary");
 
   if (recent.length < minEntries) {
     return { summarized: 0, summaryId: null, summary: "" };

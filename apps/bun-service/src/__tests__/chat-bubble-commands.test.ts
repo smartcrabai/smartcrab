@@ -3,10 +3,7 @@ import handlers, {
   configureChatBubbleCommands,
   setMemoryHookEnabled,
 } from "../commands/chat-bubble.commands.js";
-import {
-  buildPromptWithHistory,
-  type HistoryMessage,
-} from "../adapters/chat/format-history.js";
+import { buildPromptWithHistory, type HistoryMessage } from "../adapters/chat/format-history.js";
 
 // Disable the memory hook so tests don't depend on the shared memory store.
 beforeEach(() => {
@@ -70,9 +67,7 @@ describe("buildPromptWithHistory", () => {
   });
 
   it("handles system role messages with a 'System:' label", () => {
-    const history: HistoryMessage[] = [
-      { role: "system", content: "you are a helpful assistant" },
-    ];
+    const history: HistoryMessage[] = [{ role: "system", content: "you are a helpful assistant" }];
     const result = buildPromptWithHistory(history, "hello");
     expect(result).toContain("System: you are a helpful assistant");
   });
@@ -206,7 +201,7 @@ describe("chat.bubble-send with context history", () => {
 
       // Then: the most recent prior turn IS included and the oldest is dropped
       const call = (routeMock.mock.calls as any)[0][0];
-      expect(call.prompt).toContain("msg-2");    // most recent history IS present
+      expect(call.prompt).toContain("msg-2"); // most recent history IS present
       expect(call.prompt).not.toContain("msg-1"); // oldest history is dropped
     } finally {
       spy.mockRestore();

@@ -73,8 +73,9 @@ describe("JSON-RPC envelope", () => {
   });
 
   test("type guard narrows union", () => {
-    const resp: JsonRpcResponse<{ x: number }, { hint: string }> =
-      makeSuccessResponse("a", { x: 1 });
+    const resp: JsonRpcResponse<{ x: number }, { hint: string }> = makeSuccessResponse("a", {
+      x: 1,
+    });
     if (isJsonRpcSuccess(resp)) {
       // Compile-time: `resp.result` accessible.
       expect(resp.result.x).toBe(1);
@@ -231,7 +232,7 @@ describe("Domain type smoke imports", () => {
       id: "e",
       pipelineId: "p",
       triggerType: "cron",
-      triggerData: "{\"cronId\":\"c1\"}",
+      triggerData: '{"cronId":"c1"}',
       status: "completed",
       startedAt: "2024-01-01T00:00:00Z",
       completedAt: "2024-01-01T00:01:00Z",

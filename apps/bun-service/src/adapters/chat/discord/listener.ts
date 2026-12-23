@@ -32,7 +32,7 @@ async function safeSendReply(
  * unanswered (the callback handled it directly).
  */
 export type DiscordMessageHandler = (
-  message: DiscordMessageLike
+  message: DiscordMessageLike,
 ) => Promise<string | void | null> | string | void | null;
 
 export interface AttachListenerOptions {
@@ -150,7 +150,7 @@ async function sendReply(
  */
 export function attachMessageListener(
   client: DiscordClientLike,
-  options: AttachListenerOptions = {}
+  options: AttachListenerOptions = {},
 ): () => void {
   const getContextLimit = options.getContextLimit ?? (() => 0);
   const handler = options.handler ?? defaultLlmHandler(client, getContextLimit);
@@ -170,7 +170,7 @@ export function attachMessageListener(
     if (ignoreBots && message.author?.bot) return;
 
     if (dm) {
-      let allowed = false;
+      let allowed: boolean;
       try {
         allowed = await applyDmPolicy({
           client,
@@ -261,9 +261,7 @@ async function applyDmPolicy(params: {
       tag: message.author?.tag,
     },
   });
-  logError(
-    `pairing upsert sender=${senderId} created=${created} code=${code || "<capped>"}`,
-  );
+  logError(`pairing upsert sender=${senderId} created=${created} code=${code || "<capped>"}`);
   if (created && code) {
     await safeSendReply(client, message, buildPairingReply({ code, senderId }), "pairing reply");
   }

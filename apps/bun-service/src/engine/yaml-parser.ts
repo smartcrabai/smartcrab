@@ -79,8 +79,7 @@ function resolveNodeTypes(nodes: NodeDefinition[]): Map<string, NodeKind> {
   for (const node of nodes) {
     const isReferenced = referenced.has(node.id);
     const hasRouting =
-      node.next !== undefined ||
-      (Array.isArray(node.conditions) && node.conditions.length > 0);
+      node.next !== undefined || (Array.isArray(node.conditions) && node.conditions.length > 0);
     let kind: NodeKind;
     if (!isReferenced) {
       kind = "Input";

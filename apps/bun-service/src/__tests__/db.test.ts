@@ -4,9 +4,7 @@ import { __migrations, openDb, runMigrations } from "../db/index.ts";
 
 function tableNames(db: Database): Set<string> {
   const rows = db
-    .query<{ name: string }, []>(
-      "SELECT name FROM sqlite_master WHERE type IN ('table', 'view')",
-    )
+    .query<{ name: string }, []>("SELECT name FROM sqlite_master WHERE type IN ('table', 'view')")
     .all();
   return new Set(rows.map((r) => r.name));
 }
@@ -51,9 +49,7 @@ describe("db", () => {
     runMigrations(db);
     runMigrations(db);
 
-    const count = db
-      .query<{ c: number }, []>("SELECT COUNT(*) AS c FROM _migrations")
-      .get();
+    const count = db.query<{ c: number }, []>("SELECT COUNT(*) AS c FROM _migrations").get();
     expect(count?.c).toBe(__migrations.length);
     db.close();
   });
@@ -61,9 +57,7 @@ describe("db", () => {
   test("enables WAL and foreign_keys pragmas", () => {
     const db = openDb({ path: ":memory:" });
     // in-memory DBs cannot use WAL, but foreign_keys must be on regardless.
-    const fk = db
-      .query<{ foreign_keys: number }, []>("PRAGMA foreign_keys")
-      .get();
+    const fk = db.query<{ foreign_keys: number }, []>("PRAGMA foreign_keys").get();
     expect(fk?.foreign_keys).toBe(1);
     db.close();
   });
@@ -125,9 +119,11 @@ describe("db", () => {
 
   test("seher_config singleton rejects duplicate ids", () => {
     const db = openDb({ path: ":memory:" });
-    db.query(
-      "INSERT INTO seher_config (id, config_json, updated_at) VALUES (?, ?, ?)",
-    ).run(1, "{}", Date.now());
+    db.query("INSERT INTO seher_config (id, config_json, updated_at) VALUES (?, ?, ?)").run(
+      1,
+      "{}",
+      Date.now(),
+    );
 
     expect(() =>
       db

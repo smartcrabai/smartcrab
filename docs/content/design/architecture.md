@@ -31,7 +31,7 @@ SmartCrab runs as **two cooperating processes** packaged inside a single `.app`:
 ┌──────────────v──────────────────────────┐
 │   Bun service child process             │
 │   (apps/bun-service/, compiled with     │
-│    `bun build --compile`)               │
+│    `bun compile`)                       │
 │                                         │
 │   • Dispatcher → commands/*.commands.ts │
 │   • Pipeline executor (engine/)         │
@@ -132,7 +132,7 @@ There is no thread pool, no `tokio` runtime, and no inter-process queue — ever
 
 ## Build and packaging
 
-- `apps/bun-service` builds with `scripts/build.ts`, which calls `Bun.build({ compile: true })` to produce a single executable.
+- `apps/bun-service` builds with `scripts/build.ts`, which calls `Bun.build({ compile: { aot: true } })` to compile a single executable ahead of time for the machine that runs the build.
 - `scripts/e2e/build-app.sh` copies that executable into `apps/macos/Resources/smartcrab-service`, then runs `xcodebuild` against the `SmartCrabMac` scheme. The resulting `.app` is at `.build/dd-mac/Build/Products/Debug/SmartCrab.app`.
 - `scripts/e2e/smoke-rpc.sh` exercises the embedded binary directly without launching the GUI — useful for verifying the wire protocol end of the bundle.
 - `scripts/e2e/preview-sim.sh` boots the iOS Simulator preview target with `BunServiceMock` and captures one screenshot per tab.

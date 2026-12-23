@@ -35,10 +35,7 @@ export interface CopilotSdkLike {
 
 class MockClient implements CopilotClient {
   constructor(_opts?: CopilotClientOptions) {}
-  async request<T>(
-    method: string,
-    params?: Record<string, unknown>,
-  ): Promise<CopilotRpcResult<T>> {
+  async request<T>(method: string, params?: Record<string, unknown>): Promise<CopilotRpcResult<T>> {
     if (method === "chat.complete") {
       const prompt = (params?.prompt as string | undefined) ?? "";
       return {

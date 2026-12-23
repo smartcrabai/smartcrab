@@ -218,9 +218,9 @@ nodes:
   });
 
   test("execution.detail rejects unknown execution ids", async () => {
-    await expect(
-      handlers["execution.detail"]({ execution_id: "nope" }),
-    ).rejects.toThrow("not found");
+    await expect(handlers["execution.detail"]({ execution_id: "nope" })).rejects.toThrow(
+      "not found",
+    );
   });
 
   test("delete succeeds for a pipeline with executions, logs, and cron jobs", async () => {

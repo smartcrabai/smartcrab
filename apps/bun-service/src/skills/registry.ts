@@ -14,12 +14,7 @@
  * and for the iOS Simulator preview target where bun:sqlite isn't available).
  */
 
-import type {
-  SkillInfo,
-  SkillCreateInput,
-  SkillInvocationResult,
-  LlmAdapter,
-} from "./types.ts";
+import type { SkillInfo, SkillCreateInput, SkillInvocationResult, LlmAdapter } from "./types.ts";
 
 /**
  * Minimal DB shape the registry depends on. Compatible with `bun:sqlite`'s
@@ -115,9 +110,7 @@ export class SkillsRegistry {
 
   /** List all skills, sorted by `created_at` ascending. */
   list(): SkillInfo[] {
-    return [...this.cache.values()].sort((a, b) =>
-      a.created_at.localeCompare(b.created_at),
-    );
+    return [...this.cache.values()].sort((a, b) => a.created_at.localeCompare(b.created_at));
   }
 
   /** Get a skill by id, or `undefined` if not found. */
@@ -132,8 +125,7 @@ export class SkillsRegistry {
    * `updated_at` are set automatically when missing.
    */
   save(input: SkillCreateInput | SkillInfo): SkillInfo {
-    const existing =
-      "id" in input && input.id ? this.cache.get(input.id) : undefined;
+    const existing = "id" in input && input.id ? this.cache.get(input.id) : undefined;
 
     const id = existing?.id ?? this.newId();
     const now = this.now();
