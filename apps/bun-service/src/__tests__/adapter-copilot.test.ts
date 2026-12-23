@@ -35,10 +35,12 @@ describe("CopilotLlmAdapter", () => {
     const sdk: CopilotSdkLike = {
       Client: class {
         constructor(_opts?: unknown) {}
-        async request(method: string, params?: Record<string, unknown>) {
+        async request<T>(method: string, params?: Record<string, unknown>) {
           lastMethod = method;
           lastParams = params;
-          return { result: { content: "hi", metadata: { source: "rpc" } } };
+          return {
+            result: { content: "hi", metadata: { source: "rpc" } } as T,
+          };
         }
       },
     };
@@ -87,8 +89,8 @@ describe("CopilotLlmAdapter", () => {
   test("times out per request.timeoutSecs", async () => {
     const sdk: CopilotSdkLike = {
       Client: class {
-        request() {
-          return new Promise<{ result: { content: string } }>(() => {
+        request<T>() {
+          return new Promise<{ result: T }>(() => {
             /* never resolves */
           });
         }

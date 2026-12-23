@@ -12,10 +12,10 @@
  */
 
 import type {
-  PriorityRule,
   SmartCrabConfig,
 } from "./smartcrab-config.ts";
 import type {
+  SdkKind,
   SeherApi,
   SeherConfig,
   SeherModelEntry,
@@ -29,7 +29,7 @@ import type {
  * SDK (pi_agent_rust in-process execution), which natively handles the
  * anthropic / github-copilot / openai providers via the model id prefix.
  */
-function toSdkKind(_kind: string): string {
+function toSdkKind(_kind: string): SdkKind {
   return "pi";
 }
 

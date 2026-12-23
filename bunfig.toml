@@ -1,2 +1,18 @@
 [install]
 registry = "https://registry.npmjs.org/"
+
+[fmt]
+printWidth = 100
+# renovate.json5 is distributed by Terraform. Only the Bun workspaces are formatted;
+# Swift sources use swiftformat, and docs, workflows and skills were never formatted.
+ignorePatterns = [
+  "renovate.json5",
+  "skills-lock.json",
+  "**/*.md",
+  ".agents/**",
+  ".claude/**",
+  ".github/**",
+  "apps/macos/**",
+  "crates/**",
+  "docs/**",
+]

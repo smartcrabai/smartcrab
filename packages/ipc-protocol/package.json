@@ -17,13 +17,12 @@
   ],
   "scripts": {
     "test": "bun test",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "bun check --no-script",
     "gen:jsonschema": "bun run scripts/gen-jsonschema.ts",
     "gen:swift": "bun run scripts/gen-swift.ts",
     "gen": "bun run gen:jsonschema && bun run gen:swift"
   },
   "devDependencies": {
-    "bun-types": "latest",
-    "typescript": "7.0.2"
+    "bun-types": "latest"
   }
 }

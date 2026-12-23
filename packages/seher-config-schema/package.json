@@ -10,10 +10,9 @@
   },
   "scripts": {
     "test": "bun test",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "bun check --no-script"
   },
   "devDependencies": {
-    "bun-types": "latest",
-    "typescript": "7.0.2"
+    "bun-types": "latest"
   }
 }

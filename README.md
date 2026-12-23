@@ -24,13 +24,13 @@ SmartCrab is a framework implementing the Tool-to-AI paradigm — a macOS deskto
 - **Node actions** — `shell_command`, `http_request`, `llm_call`, and `chat_send`, composable in a single pipeline.
 - **Self-learning loop** — FTS5-backed memory of chat turns and execution traces, summarized every 30 minutes; recurring patterns are distilled into reusable Markdown skills automatically.
 - **Execution history & logs** — Every run is persisted in SQLite with per-node logs, viewable from the History pane.
-- **Native macOS app, single binary service** — SwiftUI host + Bun TypeScript service compiled with `bun build --compile` and embedded inside the `.app`. No external runtime to install.
+- **Native macOS app, single binary service** — SwiftUI host + Bun TypeScript service compiled ahead of time with `bun compile` and embedded inside the `.app`. No external runtime to install.
 - **Local-first & offline-capable** — All state (pipelines, history, memory, skills) lives in a local SQLite database under `$XDG_DATA_HOME/smartcrab/` (defaults to `~/.local/share/smartcrab/`; the macOS GUI app runs sandboxed, so paths are silently confined to its app container).
 
 ## Architecture
 
 - **Frontend**: SwiftUI macOS app (`apps/macos/`). The same Xcode project also produces an iOS Simulator preview target where the service layer is mocked, used purely for UI verification.
-- **Service**: Bun TypeScript service (`apps/bun-service/`) compiled to a single binary via `bun build --compile` and bundled inside the `.app` as `Resources/smartcrab-service`.
+- **Service**: Bun TypeScript service (`apps/bun-service/`) compiled ahead of time to a single binary (the API form of `bun compile`) and bundled inside the `.app` as `Resources/smartcrab-service`.
 - **LLM bridge**: Rust crate (`crates/seher-bridge/`, git-depends on `seher-sdk`) built with `cargo build --release` into a `seher-bridge` binary, bundled in the `.app`'s `Contents/Resources/` next to `smartcrab-service`.
 - **IPC**: Line-delimited JSON-RPC 2.0 over stdin/stdout between the SwiftUI host process and the Bun service child process.
 - **Shared packages** (`packages/`):
@@ -70,6 +70,17 @@ bun install
 bun run start
 # then type:  {"jsonrpc":"2.0","id":1,"method":"system.ping"}
 ```
+
+Run the checks from the repository root:
+
+```sh
+bun run typecheck
+bun run fmt        # fmt:check only reports
+bun run lint
+bun test
+```
+
+`bun run build` in `apps/bun-service` compiles for the machine it runs on; the AOT compiler cannot cross-compile, so the release workflow builds each macOS architecture on its own runner.
 
 ### Run the full app
 

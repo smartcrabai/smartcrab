@@ -170,7 +170,7 @@ export function attachMessageListener(
     if (ignoreBots && message.author?.bot) return;
 
     if (dm) {
-      let allowed = false;
+      let allowed: boolean;
       try {
         allowed = await applyDmPolicy({
           client,
